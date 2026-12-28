@@ -1,5 +1,7 @@
 # tkoc v0.2 build helpers. Requires just: https://github.com/casey/just
 
+set default-list := true
+
 core_wasm := "target/wasm32-wasip1/release/tkoc.wasm"
 web_wasm := "web/public/tkoc.wasm"
 
@@ -19,7 +21,6 @@ web: webc
     cd web && pnpm install && pnpm build
 
 # Build wasm and the web frontend
-[default]
 build: web
 
 # Build wasm, then start the Vite dev server

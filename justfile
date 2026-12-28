@@ -1,17 +1,17 @@
-# tkoc v0.2 build helpers. Requires just: https://github.com/casey/just
+# tkoc v0.2 构建辅助。需要安装 just：https://github.com/casey/just
 
 set default-list := true
 
 core_wasm := "build/target/wasm32-wasip1/release/tkoc.wasm"
 wasm_file := "build/tkoc.wasm"
 
-# Build the single wasm shared by the browser and the CLI
+# 构建浏览器与 CLI 共用的单个 wasm
 wasm:
     cargo build --release --target wasm32-wasip1
     mkdir -p build
     cp {{core_wasm}} {{wasm_file}}
 
-# Package the wasm into a WebC (needs the wasmer CLI)
+# 将 wasm 打包为 WebC（需要 wasmer CLI）
 webc: wasm
     #!/usr/bin/env bash
     set -euo pipefail
@@ -42,48 +42,48 @@ webc: wasm
     install -Dm644 "$tmp/tkoc.webc" build/tkoc.webc
     echo "build-webc: wrote build/tkoc.webc"
 
-# Build the web frontend (installs dependencies first)
+# 构建前端（会先安装依赖）
 web: webc
     cd web && pnpm install && pnpm build
 
-# Build wasm and the web frontend
+# 构建 wasm 和前端
 build: web
 
-# Build wasm, then start the Vite dev server
+# 构建 wasm 后启动 Vite 开发服务器
 dev: webc
     cd web && pnpm install && pnpm dev --host 127.0.0.1
 
-# Build locally and deploy the static site to Vercel
+# 本地构建后把静态站点部署到 Vercel
 deploy-vercel: build
     vercel deploy --prod
 
-# Build locally and deploy the static site to IGA Pages
+# 本地构建后把静态站点部署到 IGA Pages
 deploy-iga: build
     rm -rf .iga/static
     mkdir -p .iga
     cp -R build/web .iga/static
     iga pages deploy --prebuilt
 
-# Run the Rust test suite
+# 运行 Rust 测试
 test:
     cargo test
 
-# Run the cross-component acceptance tests (Node + Python + wasmer)
+# 运行跨组件验收测试（Node + Python + wasmer）
 test-qa:
     node tests/verify.mjs
 
-# Run the frontend unit tests (vitest)
+# 运行前端单元测试（vitest）
 test-web:
     cd web && pnpm test
 
-# Type-check the frontend
+# 对前端做类型检查
 check:
     cd web && pnpm check
 
-# Remove build artifacts and installed dependencies; keeps web/public sources
+# 删除构建产物和已安装依赖，保留 web/public 源文件
 clean:
     rm -rf build web/node_modules web/.svelte-kit .iga/static
 
-# List recipes
+# 列出所有可用命令
 list:
     @just --list

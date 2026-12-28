@@ -12,10 +12,10 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 fa="$root/web/node_modules/@fortawesome/fontawesome-free/webfonts"
 outdir="$root/web/src/assets/fonts"
 
-if [[ ! -f "$fa/fa-solid-900.woff2" || ! -f "$fa/fa-brands-400.woff2" ]]; then
+[[ -f "$fa/fa-solid-900.woff2" && -f "$fa/fa-brands-400.woff2" ]] || {
   echo "missing Font Awesome webfonts — run 'pnpm install' in web/ first" >&2
   exit 1
-fi
+}
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
@@ -55,10 +55,8 @@ for record in font["name"].names:
     value = renames.get(record.nameID)
     if value is None:
         continue
-    if record.platformID in (0, 3):
-        record.string = value.encode("utf-16-be")
-    else:
-        record.string = value.encode("latin-1")
+    encoding = "utf-16-be" if record.platformID in (0, 3) else "latin-1"
+    record.string = value.encode(encoding)
 
 cff = font["CFF "].cff
 cff.fontNames = [family]

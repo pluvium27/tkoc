@@ -3,9 +3,6 @@
 core_wasm := "target/wasm32-wasip1/release/tkoc.wasm"
 web_wasm := "web/public/tkoc.wasm"
 
-# Default recipe: build wasm and the web frontend
-default: build
-
 # Build the single wasm shared by the browser and the CLI
 wasm:
     cargo build --release --target wasm32-wasip1
@@ -22,6 +19,7 @@ web: webc
     cd web && pnpm install && pnpm build
 
 # Build wasm and the web frontend
+[default]
 build: web
 
 # Build wasm, then start the Vite dev server

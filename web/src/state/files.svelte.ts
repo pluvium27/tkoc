@@ -1,4 +1,4 @@
-import { assetUrl } from "../lib/config";
+import wasmUrl from "../../../build/tkoc.wasm?url";
 import { scanDroppedTransfer } from "../lib/drop";
 import { errorText } from "../lib/errors";
 import { readSmallText } from "../lib/fileio";
@@ -520,7 +520,7 @@ class FileStore {
   private ensureWasm(): Promise<TkocWasm | null> {
     if (!this.wasm) {
       this.langStatus = "wasm";
-      this.wasm = TkocWasm.load(assetUrl("tkoc.wasm")).catch((err: unknown) => {
+      this.wasm = TkocWasm.load(wasmUrl).catch((err: unknown) => {
         this.langStatus = "error";
         this.langMessage = `无法加载 tkoc.wasm：${errorText(err)}`;
         return null;

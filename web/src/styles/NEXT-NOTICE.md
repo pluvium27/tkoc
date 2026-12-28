@@ -59,7 +59,7 @@
 - 只保留 tkoc 用到的规则；依赖 `hexo-config()` 的分支（暗色、动画、PJAX、搜索等）没有移植。
 - 字体：NexT 通过 `font.global.family` 配置字体，tkoc 用随站点打包的 Source Sans 3（SIL OFL，见
   `web/src/assets/fonts/OFL.txt`）。没有引入 NexT 自带的 Font Awesome；菜单/主题等图标为手写内联 SVG，
-  问号帮助与 GitHub 图标则是从 Font Awesome Free 7.3.1 单独子集化出的两个单字形字体（见
+  问号帮助与 GitHub 图标则使用 Font Awesome Free 7.3.1 的内联 SVG 路径（见
   `web/src/assets/fonts/NOTICE.md` 与 `LICENSE-fontawesome.txt`）。
 
 ## 4. 许可

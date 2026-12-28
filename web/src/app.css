@@ -1153,16 +1153,10 @@ ul.menu { margin-bottom: 0; }
 .footer-github {
   display: inline-block;
   flex: none;
-  font-family: "tkoc-github-icon";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
-
-.footer-github::before { content: "\f09b"; }
 
 /* ---------- 右上角 GitHub 角标（NexT 常见的 tholman/github-corners 三角形样式；MIT） ---------- */
 

@@ -1,5 +1,6 @@
 import { aggregate, type CountSummary, type TokenizerRound } from "../lib/aggregate";
-import { assetUrl, defaultPoolSize } from "../lib/config";
+import { defaultPoolSize } from "../lib/config";
+import wasmUrl from "../../../build/tkoc.wasm?url";
 import { countRound } from "../lib/count";
 import { errorText } from "../lib/errors";
 import { formatSource } from "../lib/format";
@@ -105,7 +106,7 @@ class RunStore {
       this.setProgress({ elapsedMs: performance.now() - this.startedAt });
     }, 100);
 
-    const pool = new WorkerPool(defaultPoolSize(), assetUrl("tkoc.wasm"));
+    const pool = new WorkerPool(defaultPoolSize(), wasmUrl);
     this.pool = pool;
     const rounds: TokenizerRound[] = [];
     const warnings: string[] = [];

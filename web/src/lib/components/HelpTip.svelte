@@ -32,7 +32,9 @@
     aria-describedby="site-help-tip"
     onclick={() => (open = !open)}
   >
-    <i class="help-glyph" aria-hidden="true"></i>
+    <svg class="help-glyph" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+      <path d="M256 512a256 256 0 1 0 0-512 256 256 0 1 0 0 512zm0-336c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z" />
+    </svg>
   </button>
   <span id="site-help-tip" class="help-tip" role="tooltip">
     {before}{#if linkLabel && linkHref}<a
@@ -70,16 +72,10 @@
 
   .help-glyph {
     display: block;
-    font-family: "tkoc-help-icon";
-    font-style: normal;
-    font-weight: 900;
-    font-size: 16px;
-    line-height: 1;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
   }
-
-  .help-glyph::before { content: "\f059"; }
 
   .help-icon:focus-visible {
     outline: 2px solid var(--link-decoration-color);

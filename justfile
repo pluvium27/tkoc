@@ -42,10 +42,6 @@ test-qa:
 test-web:
     cd web && pnpm test
 
-# Regenerate the single-glyph Font Awesome icon fonts (needs pyftsubset + python3)
-icons:
-    bash scripts/subset-icon-fonts.sh
-
 # Type-check the frontend
 check:
     cd web && pnpm check

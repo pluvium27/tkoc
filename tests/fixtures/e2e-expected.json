@@ -1,0 +1,88 @@
+{
+  "tokenizers": {
+    "deepseek-v4-flash": {
+      "sha256": "89085f12ef79460ac5f66d1119325ddfc694b4ab209d80bbd81d35f081dc9614",
+      "vocab": null
+    },
+    "deepseek-v4-pro": {
+      "sha256": "8f9f37ca37fdc4f5fd36d5cf4d3b0e8392edb4e894fd10cc0d70b4957c8633cf",
+      "vocab": null
+    },
+    "deepseek-v4.1-flash": {
+      "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+      "vocab": null
+    },
+    "qwen-4-35b-a3b": {
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "vocab": null
+    },
+    "gemma-3-1b-it": {
+      "sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+      "vocab": null
+    },
+    "kimi-dev-72b": {
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "vocab": null
+    }
+  },
+  "files": {
+    "README.md": {
+      "deepseek-v4-flash": 31,
+      "deepseek-v4-pro": 31,
+      "deepseek-v4.1-flash": 31,
+      "qwen-4-35b-a3b": 34,
+      "gemma-3-1b-it": 36,
+      "kimi-dev-72b": 32
+    },
+    "app.ts": {
+      "deepseek-v4-flash": 33,
+      "deepseek-v4-pro": 33,
+      "deepseek-v4.1-flash": 33,
+      "qwen-4-35b-a3b": 38,
+      "gemma-3-1b-it": 38,
+      "kimi-dev-72b": 32
+    },
+    "data.txt": {
+      "deepseek-v4-flash": 16,
+      "deepseek-v4-pro": 16,
+      "deepseek-v4.1-flash": 16,
+      "qwen-4-35b-a3b": 14,
+      "gemma-3-1b-it": 16,
+      "kimi-dev-72b": 14
+    },
+    "empty.txt": {
+      "deepseek-v4-flash": 0,
+      "deepseek-v4-pro": 0,
+      "deepseek-v4.1-flash": 0,
+      "qwen-4-35b-a3b": 0,
+      "gemma-3-1b-it": 0,
+      "kimi-dev-72b": 0
+    },
+    "main.go": {
+      "deepseek-v4-flash": 36,
+      "deepseek-v4-pro": 36,
+      "deepseek-v4.1-flash": 36,
+      "qwen-4-35b-a3b": 42,
+      "gemma-3-1b-it": 43,
+      "kimi-dev-72b": 37
+    },
+    "unicode.txt": {
+      "deepseek-v4-flash": 27,
+      "deepseek-v4-pro": 27,
+      "deepseek-v4.1-flash": 27,
+      "qwen-4-35b-a3b": 34,
+      "gemma-3-1b-it": 22,
+      "kimi-dev-72b": 25
+    },
+    "util.py": {
+      "deepseek-v4-flash": 56,
+      "deepseek-v4-pro": 56,
+      "deepseek-v4.1-flash": 56,
+      "qwen-4-35b-a3b": 57,
+      "gemma-3-1b-it": 61,
+      "kimi-dev-72b": 55
+    }
+  },
+  "nFiles": 7,
+  "nFilesIgnored": 1
+}

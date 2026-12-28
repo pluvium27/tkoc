@@ -1,0 +1,121 @@
+{
+ "version": "1.0",
+ "truncation": null,
+ "padding": null,
+ "added_tokens": [
+  {
+   "id": 30,
+   "content": "<TAG>",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 31,
+   "content": "AB",
+   "single_word": true,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 32,
+   "content": "X",
+   "single_word": false,
+   "lstrip": true,
+   "rstrip": true,
+   "normalized": false,
+   "special": false
+  }
+ ],
+ "normalizer": null,
+ "pre_tokenizer": {
+  "type": "Split",
+  "pattern": {
+   "String": " "
+  },
+  "behavior": "MergedWithPrevious",
+  "invert": false
+ },
+ "post_processor": null,
+ "decoder": null,
+ "model": {
+  "type": "BPE",
+  "dropout": null,
+  "unk_token": null,
+  "continuing_subword_prefix": null,
+  "end_of_word_suffix": null,
+  "fuse_unk": false,
+  "byte_fallback": false,
+  "ignore_merges": false,
+  "vocab": {
+   "a": 0,
+   "b": 1,
+   " ": 2,
+   "c": 3,
+   "d": 4,
+   "e": 5,
+   "f": 6,
+   "x": 7,
+   "y": 8,
+   "z": 9,
+   "<": 10,
+   "T": 11,
+   "A": 12,
+   "G": 13,
+   ">": 14,
+   "\r": 15,
+   "\n": 16,
+   "\t": 17,
+   "B": 18,
+   "X": 19,
+   "▁": 20,
+   "́": 21,
+   "ab": 22,
+   "a ": 23,
+   "b ": 24,
+   "ab ": 25,
+   "ba": 26,
+   "aa": 27,
+   "aa ": 28,
+   "aba": 29
+  },
+  "merges": [
+   [
+    "a",
+    "b"
+   ],
+   [
+    "a",
+    " "
+   ],
+   [
+    "b",
+    " "
+   ],
+   [
+    "ab",
+    " "
+   ],
+   [
+    "b",
+    "a"
+   ],
+   [
+    "a",
+    "a"
+   ],
+   [
+    "aa",
+    " "
+   ],
+   [
+    "ab",
+    "a"
+   ]
+  ]
+ }
+}

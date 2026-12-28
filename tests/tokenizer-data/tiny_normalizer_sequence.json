@@ -1,0 +1,158 @@
+{
+ "version": "1.0",
+ "truncation": null,
+ "padding": null,
+ "added_tokens": [
+  {
+   "id": 41,
+   "content": "hello world",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": true,
+   "special": false
+  },
+  {
+   "id": 42,
+   "content": "café",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": true,
+   "special": false
+  },
+  {
+   "id": 43,
+   "content": "RAW TOKEN",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 44,
+   "content": "WORD",
+   "single_word": true,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 45,
+   "content": "LST",
+   "single_word": false,
+   "lstrip": true,
+   "rstrip": false,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 46,
+   "content": "RST",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": true,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 47,
+   "content": "both",
+   "single_word": true,
+   "lstrip": true,
+   "rstrip": true,
+   "normalized": false,
+   "special": false
+  },
+  {
+   "id": 48,
+   "content": "<TAG>",
+   "single_word": false,
+   "lstrip": false,
+   "rstrip": false,
+   "normalized": false,
+   "special": false
+  }
+ ],
+ "normalizer": {
+  "type": "Sequence",
+  "normalizers": [
+   {
+    "type": "Replace",
+    "pattern": {
+     "String": " "
+    },
+    "content": "▁"
+   },
+   {
+    "type": "NFC"
+   }
+  ]
+ },
+ "pre_tokenizer": {
+  "type": "Split",
+  "pattern": {
+   "String": " "
+  },
+  "behavior": "MergedWithPrevious",
+  "invert": false
+ },
+ "post_processor": null,
+ "decoder": null,
+ "model": {
+  "type": "BPE",
+  "dropout": null,
+  "unk_token": null,
+  "continuing_subword_prefix": null,
+  "end_of_word_suffix": null,
+  "fuse_unk": false,
+  "byte_fallback": false,
+  "ignore_merges": false,
+  "vocab": {
+   "h": 0,
+   "e": 1,
+   "l": 2,
+   "o": 3,
+   " ": 4,
+   "w": 5,
+   "r": 6,
+   "d": 7,
+   "f": 8,
+   "c": 9,
+   "a": 10,
+   "́": 11,
+   "é": 12,
+   "x": 13,
+   "y": 14,
+   "R": 15,
+   "A": 16,
+   "W": 17,
+   "T": 18,
+   "O": 19,
+   "K": 20,
+   "E": 21,
+   "N": 22,
+   "b": 23,
+   "L": 24,
+   "S": 25,
+   "t": 26,
+   "D": 27,
+   "s": 28,
+   "(": 29,
+   ")": 30,
+   "<": 31,
+   "G": 32,
+   ">": 33,
+   "u": 34,
+   "n": 35,
+   "\n": 36,
+   "i": 37,
+   "\t": 38,
+   " ": 39,
+   "▁": 40
+  },
+  "merges": []
+ }
+}

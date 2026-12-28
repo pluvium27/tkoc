@@ -1,0 +1,27 @@
+# Rust
+/target/
+/tkoc.wasm
+
+# Web
+/web/node_modules/
+/web/dist/
+/web/public/tkoc.wasm
+/web/src/assets/tkoc.webc
+/web/.svelte-kit/
+
+# QA scratch space
+/tests/.work/
+/tests/results/
+
+# Local
+__pycache__/
+*.pyc
+.DS_Store
+.vercel/
+.env*
+
+# Local release archives
+/release/
+
+# Local upstream tokenizer sources (not needed at runtime; built-ins live in web/public/tokenizers/)
+/tokenizer.json.d/

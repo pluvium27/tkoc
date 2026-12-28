@@ -1,0 +1,12 @@
+# Vercel builds the static site from web/; skip local-only sources and scratch.
+/target
+/tkoc.wasm
+/tests
+/tokenizer.json.d
+/docs
+/web/node_modules
+/web/dist
+# Rebuilt from Rust by scripts/vercel-build.sh on every deployment.
+/web/public/tkoc.wasm
+/web/src/assets/tkoc.webc
+/release

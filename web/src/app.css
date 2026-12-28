@@ -1,0 +1,1490 @@
+/*
+ * app.css — tkoc 的布局与组件层
+ *
+ * 视觉层在 ./styles/next.css（NexT v5.1.4 移植，见 ./styles/NEXT-NOTICE.md）。
+ * 这里只放：最小 reset、页面分栏（手绘稿 docs/images/draftv1.jpg）、以及 NexT 里没有对应物的
+ * tkoc 部件（开始/进度按钮、命令行块、分词预设列表、文件树、筛选面板、GitHub 丝带）。
+ */
+
+@import "./assets/fonts.css";
+@import "./styles/next.css";
+
+/* ---------- reset ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 动效统一用这条缓出曲线：起步快、收尾稳，不回弹 */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --danger-color: #c33;
+  /* 亮色主题下原生控件（复选框等）始终使用亮色配色，不受系统深色偏好影响 */
+  color-scheme: light;
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body { margin: 0; }
+
+button { margin: 0; font-family: inherit; }
+
+input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--black-deep);
+  vertical-align: middle;
+}
+
+:focus-visible { outline: 2px solid var(--grey-dim); outline-offset: 2px; }
+
+/* ---------- buttons: <button> 元素的状态 ---------- */
+
+button.btn { cursor: pointer; }
+
+.btn:disabled,
+.btn:disabled:hover {
+  background: var(--whitesmoke);
+  border-color: var(--grey-lighter);
+  color: var(--grey);
+  cursor: default;
+}
+
+/* “已复制”反馈：字重加粗（瞬时），宽度不变；文字颜色用很短的过渡（只重绘，不重排） */
+.btn.copied { font-weight: var(--font-weight-bold); }
+
+.btn.copy {
+  min-width: 5.3em;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+/* 只在非 hover / 非禁用时略微加深，避免盖掉 hover 的反色 */
+.btn-quiet.copied:not(:hover):not(:disabled) { color: var(--black-deep); }
+
+.btn-small { padding: 0 10px; font-size: 12px; }
+
+/* ---------- 页面分栏：左窄（两张卡片）右宽（一张卡片） ---------- */
+
+/* 卡片高度由左右两栏较高者决定；页脚贴底（主内容行余下的空间交给页脚） */
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-inner {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sidebar-offset);
+  max-width: 100%;
+  padding-top: 12px;
+}
+
+.side-column {
+  display: flex;
+  flex: 0 0 var(--sidebar-desktop);
+  flex-direction: column;
+  gap: var(--sidebar-offset);
+  width: var(--sidebar-desktop);
+  min-width: 0;
+}
+
+.main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+
+/* 主内容卡片伸展到与左栏较高的那一侧对齐；"文件"区吸底，结果区填充中间 */
+.content-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+
+/* ---------- 左上卡片：品牌块 + 菜单 + 开始 + 命令行 ---------- */
+
+/* next.css 的 .menu 只重置了 margin-top；tkoc 的菜单都是 <ul>，把默认的下外边距清掉 */
+ul.menu { margin-bottom: 0; }
+
+/* 品牌条压到原高 84px 的 70%。固定高度，副标题和主题按钮不会把它撑高。 */
+.site-meta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 58.8px;
+  padding: 0;
+}
+
+/* 桌面端：tkoc 和副标题同字号、居中，副标题在下一行 */
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  max-width: calc(100% - 48px);
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.site-title,
+.site-subtitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.site-title { font-weight: var(--font-weight-bolder); }
+
+.site-subtitle {
+  color: var(--subtitle-color);
+  white-space: nowrap;
+}
+
+/* 主题切换：黑色品牌条右侧，图标跟随当前模式（自动 / 暗色 / 亮色） */
+.theme-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu .menu-item > button { display: flex; align-items: center; }
+
+/* “选择文件”“选择目录”：同一行居中的两个小链接，不用斜杠分隔 */
+.pick-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.pick-links .menu-item {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.pick-links .menu-item > button {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding: 4px 0;
+  border-bottom: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pick-links .menu-item > button > span {
+  border-bottom: 1px solid var(--link-decoration-color);
+}
+
+.pick-links .menu-item > button:hover:not(:disabled) {
+  background: none;
+  color: var(--link-hover-color);
+}
+
+.pick-links .menu-item > button:hover:not(:disabled) > span {
+  border-bottom-color: var(--link-decoration-hover-color);
+}
+
+.pick-links .menu-item > button:disabled > span {
+  border-bottom-color: transparent;
+}
+
+.pick-links .menu-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+}
+
+.run-wrap { padding: 12px 20px 0; }
+
+/* 主按钮 = NexT 默认 .btn（#222 实心白字）；计算中同一位置变进度条 */
+.run-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  overflow: hidden;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+}
+
+.run-btn.running,
+.run-btn.running:hover {
+  background: #fff;
+  border-color: var(--black-light);
+  color: var(--black-light);
+  font-weight: normal;
+  letter-spacing: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.run-btn .fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background-color: var(--grey-lighter);
+  transition: width 0.15s linear;
+}
+
+/* 运行期间全程扫过的淡光泽：进度停在某个文件上时也能看出仍在计算 */
+.run-btn.running .live {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(105deg, transparent, rgba(0, 0, 0, 0.14) 50%, transparent);
+  transform: translateX(-100%);
+  animation: tkoc-sheen 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.run-btn .ptext {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  font-size: 13px;
+  animation: tkoc-fade-in 160ms ease-out backwards;
+}
+
+.run-btn .plabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-btn .pct {
+  flex: none;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--grey-dark);
+}
+
+.hint.err { color: var(--danger-color); }
+
+.hint.nowrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cli-wrap { padding: 16px 20px 20px; }
+
+/* 代码块本身是一个带底色的小框：命令不折行（横向滚动）。 */
+.cli-box {
+  position: relative;
+  margin-top: 8px;
+  border-radius: var(--code-border-radius);
+  background: var(--highlight-background);
+}
+
+.cli-label {
+  display: block;
+  font-size: 13px;
+}
+
+/* “在命令行使用：”标签 + 右侧问号帮助 */
+.cli-label-row {
+  display: flex;
+  align-items: center;
+}
+
+.cli {
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  overflow-x: auto;
+  /* Keep horizontal scrolling (trackpad/wheel) but hide the visible scrollbar. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  font-size: 12px;
+  white-space: pre;
+}
+
+.cli::-webkit-scrollbar { display: none; }
+
+/* 复制按钮的交互参考 NexT 的 code-block copy button：悬停/聚焦时出现，
+   图标在 Copy 与已复制之间切换。NexT v7 为 AGPL-3.0，未复制其源码；
+   这里是独立实现（白底描边图标按钮）。 */
+.cli-box .code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 5px;
+  border: 1px solid var(--grey-lighter);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--grey-dim);
+  line-height: 1.4;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.cli-box:hover .code-copy,
+.cli-box .code-copy:focus {
+  opacity: 1;
+}
+
+.cli-box .code-copy:hover,
+.cli-box .code-copy:focus-visible {
+  background: var(--whitesmoke);
+  color: var(--black-deep);
+}
+
+.cli-box .code-copy svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* “在 AI Agent 中使用”的 prompt：复制按钮始终可见，正文块默认折叠。 */
+.agent-wrap { margin-top: 14px; }
+
+.agent-details { font-size: 12px; }
+
+.agent-details summary {
+  color: var(--text-color);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.agent-details summary:hover { color: var(--link-color); }
+
+.agent-details .agent-copy {
+  margin-left: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.agent-prompt {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: var(--code-border-radius);
+  background: var(--highlight-background);
+  color: var(--text-color);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: none) {
+  .cli-box .code-copy {
+    opacity: 1;
+  }
+}
+
+/* ---------- 左下卡片：分词预设 ---------- */
+
+.tok-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--gainsboro);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+}
+
+.tok-title-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.tok-title-action {
+  flex: none;
+  font-size: 12px;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.tok-title-action:hover:not(:disabled) { color: var(--link-hover-color); }
+
+.tok-title-action:disabled,
+.tok-title-action:disabled:hover {
+  border-bottom-color: transparent;
+  color: var(--grey);
+  cursor: default;
+}
+
+/* 移动端：整张分词预设卡片可通过标题折叠 */
+.tok-title-toggle {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tok-title-toggle .caret { fill: var(--grey); }
+
+.tok-title-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tok-title-count {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--grey-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.tok-search {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--gainsboro);
+}
+
+.tok-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--grey-lighter);
+  border-radius: 2px;
+  background: var(--content-bg-color);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tok-search-input::placeholder { color: var(--grey); }
+
+.tok-search-empty { padding-top: 10px; padding-bottom: 10px; }
+
+.tok-groups { margin-top: 0; }
+
+.tok-group { border-bottom: 1px solid var(--gainsboro); }
+
+.menu .menu-item > .tok-group-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tok-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* 放在 28px 的 .tok-logo-slot 里居中，分组名在两类分组里左对齐 */
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--grey-lighter);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--grey-dark);
+}
+
+.tok-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tok-group-h .badge { flex: none; }
+
+.caret {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  fill: var(--grey);
+  transition: transform 160ms var(--ease-out);
+}
+
+.tok-models {
+  margin: 0;
+  padding: 0 20px 10px 46px;
+  list-style: none;
+}
+
+.tok-model {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.8;
+}
+
+.tok-model label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.tok-model input { flex: none; }
+
+.tok-model .mname {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tok-model input:disabled + .mname { color: var(--grey); }
+
+.mstat { flex: none; font-size: 12px; color: var(--grey-dark); }
+
+/* 下载进度和已缓存标记放在名字下一行靠右，避免 240px 侧栏里挤掉模型名 */
+.tok-model.stacked {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+/* 宽度够就同一行；只有名字和状态都放不下时才把状态换到下一行 */
+.tok-model.stacked label {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.tok-model.stacked .mstat {
+  margin-left: auto;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 下载完成后的已缓存标记：勾字体图标 + 大小 */
+.mstat.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mstat.done .check {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.mstat.err,
+.tok-status.err { color: var(--danger-color); }
+
+.remove {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--grey);
+  cursor: pointer;
+}
+
+.remove:hover:not(:disabled) { color: var(--danger-color); }
+
+.remove:disabled { color: var(--grey-lighter); cursor: default; }
+
+.tok-status {
+  margin: 0;
+  padding: 12px 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--grey-dark);
+}
+
+.tok-add {
+  margin-top: 0;
+  border-top: 1px solid var(--gainsboro);
+}
+
+.tok-add .menu-item > button { justify-content: center; }
+
+.tok-group:last-child { border-bottom: 0; }
+
+/* ---------- 右上：工具条（NexT tabs）+ 结果区（tab-pane） ---------- */
+
+.toolbar.tabs { margin-bottom: 0; padding-top: 0; }
+
+.toolbar-row { display: flex; align-items: stretch; }
+
+.toolbar .nav-tabs { flex: none; }
+
+.toolbar .nav-tabs li.tab { border-bottom: 1px solid var(--table-border-color); }
+
+.toolbar .nav-tabs li.tab.active { border-bottom-color: transparent; }
+
+.toolbar.tabs .nav-tabs li.tab > button {
+  padding: 2px 12px;
+  line-height: 1.5em;
+}
+
+.toolbar .nav-tabs li.tab > button:disabled { color: var(--grey); cursor: default; }
+
+.toolbar .nav-tabs li.tab.active > button:disabled { color: var(--grey-dim); }
+
+.toolbar-fill {
+  flex: 1 1 auto;
+  border-bottom: 1px solid var(--table-border-color);
+}
+
+.toolbar .copy {
+  align-self: flex-end;
+  margin: 0 0 3px 12px;
+  /* “已复制”三个字比 “Copy” 宽，按钮不能因为点了复制而变宽 */
+  min-width: 6.2em;
+}
+
+/* 标签行底边与内容区上边框重合，激活标签（z-index: 1、白底）盖住这一段 */
+.toolbar + .tab-content { margin-top: -1px; }
+
+.tab-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.result.tab-pane {
+  /* 结果框与标签栏合成一个框；由可用高度撑开，和左栏底部对齐 */
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  padding: 0;
+}
+
+/* 结果面板本身就是代码块表面，不再在标签页里套一层灰底小框 */
+.result.tab-pane.has-code {
+  background: var(--highlight-background);
+}
+
+.result > :first-child { margin-top: 0; }
+
+/* 结果区内容出现（计算完成）与格式切换：淡入 + 轻微上移，只动 opacity / transform */
+.result-body { animation: tkoc-rise 200ms var(--ease-out) backwards; }
+
+/* 同一区域里的提示（错误、警告、“正在计算…”）只淡入 */
+.result .note { animation: tkoc-fade-in 160ms ease-out backwards; }
+
+.result .cloc {
+  margin: 0;
+  padding: 16px;
+  background: transparent;
+}
+
+.result:not(.has-code) .result-body { padding: 16px; }
+
+.result > .note { margin: 12px; }
+
+.summary {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--grey-dark);
+}
+
+.summary p { margin: 0; }
+
+.table-container { overflow: auto; }
+
+/* 结果表：列宽按内容，数字右对齐（NexT 的 table 是 fixed + break-all） */
+.result-table {
+  margin: 0;
+  table-layout: auto;
+  word-wrap: normal;
+  white-space: nowrap;
+}
+
+.result-table th.num,
+.result-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-table tfoot td { font-weight: 700; }
+
+.note ul { margin: 0; padding-left: 20px; }
+
+/* next.css 的 simple 样式只给 .note.danger 上了左侧色条；tkoc 的错误提示再把文字也标红 */
+.note.danger { color: var(--note-danger-text); }
+
+.empty {
+  margin: 0;
+  padding: 40px 16px;
+  font-size: 15px;
+  text-align: center;
+  color: var(--grey-dark);
+  animation: tkoc-fade-in 160ms ease-out backwards;
+}
+
+.empty-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.empty-action .empty-link {
+  border-bottom: 1px solid var(--link-decoration-color);
+}
+
+.empty-action:hover .empty-link {
+  color: var(--link-hover-color);
+  border-bottom-color: var(--link-decoration-hover-color);
+}
+
+.empty-action:disabled {
+  color: var(--grey);
+  cursor: default;
+}
+
+.empty-action:disabled .empty-link { border-bottom-color: transparent; }
+
+/* ---------- 右下：文件树 + 筛选面板 ---------- */
+
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  margin-top: 20px;
+  border-top: 1px solid var(--gainsboro);
+}
+
+.tree-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 420px;
+  padding: 20px 24px 8px 0;
+}
+
+.tree-meta {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 6px;
+  line-height: 1.8;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--link-decoration-color);
+  background: none;
+  font: inherit;
+  color: var(--link-color);
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--link-hover-color);
+  border-bottom-color: var(--link-decoration-hover-color);
+}
+
+/* 目录树：NexT 的 .post-toc 字号与行高（14px / 1.8） */
+.tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* padding-left 由行内样式按深度设置 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.row:hover { background: var(--menu-item-bg-color); }
+
+.row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.row input[type="checkbox"] { flex: none; }
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.twisty,
+.twisty-gap {
+  flex: 0 0 16px;
+  width: 16px;
+}
+
+.twisty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--grey-dark);
+  cursor: pointer;
+}
+
+.twisty:hover { color: var(--black-deep); }
+
+.twisty svg {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+  transition: transform 160ms var(--ease-out);
+}
+
+.row-note {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--grey-dark);
+}
+
+.tree-foot {
+  flex: none;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gainsboro);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--grey-dark);
+}
+
+/* 文件树右键菜单：只负责从列表移除，不带磁盘操作 */
+.ctx-menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 168px;
+  padding: 4px 0;
+  border: 1px solid var(--grey-lighter);
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  transform-origin: top left;
+  animation: tkoc-pop 140ms var(--ease-out) backwards;
+}
+
+.ctx-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: var(--danger-color);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ctx-item:hover,
+.ctx-item:focus-visible {
+  background: var(--menu-item-bg-color);
+  outline: none;
+}
+
+.ctx-hint {
+  font-size: 11px;
+  color: var(--grey-dark);
+}
+
+/* 整页拖放提示：用 opacity / visibility 过渡，隐藏时不拦截事件 */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(238, 238, 238, 0.82);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+.drop-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drop-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+  padding: 26px 34px;
+  border: 2px dashed var(--black-light);
+  background: #fff;
+  color: var(--black-light);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  transform: translateY(6px) scale(0.98);
+  transition: transform 180ms var(--ease-out);
+}
+
+.drop-overlay.active .drop-box {
+  transform: none;
+}
+
+.drop-overlay.blocked .drop-box {
+  border-style: solid;
+  border-color: var(--grey);
+  color: var(--grey-dim);
+}
+
+.drop-sub {
+  font-size: 12px;
+  color: var(--grey-dark);
+}
+
+.muted { color: var(--grey-dark); }
+
+.pad { margin: 0; padding: 6px 0; }
+
+.filter-panel {
+  min-width: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: 20px 0 8px 24px;
+  border-left: 1px solid var(--gainsboro);
+  font-size: 14px;
+}
+
+.filter-panel h3 {
+  margin: 16px 0 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gainsboro);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+}
+
+.filter-panel .muted { margin: 0; font-size: 13px; }
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  margin: 0 -8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.opt:hover { background: var(--menu-item-bg-color); }
+
+.opt input[type="checkbox"] { flex: none; }
+
+/* 多根模式：标题 + 说明两行，仍整行可点 */
+.opt-stack {
+  align-items: flex-start;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.opt-stack input[type="checkbox"] { margin-top: 3px; }
+
+.opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.opt-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--grey-dark);
+}
+
+.count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--grey-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 页脚 ---------- */
+
+.footer {
+  margin-top: auto;
+  padding: 12px 0 16px;
+  line-height: 1.5;
+}
+
+.footer-inner { margin: 0 auto; }
+
+/* 页脚只保留 GitHub 仓库与许可证同一行，中间没有分隔点；只有许可证名可点击 */
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 10px;
+}
+
+.footer-repo,
+.footer-license { white-space: nowrap; }
+
+.footer-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 0;
+}
+
+.footer-repo-label { border-bottom: 1px solid var(--link-decoration-color); }
+
+.footer-repo:hover .footer-repo-label {
+  border-bottom-color: var(--link-decoration-hover-color);
+}
+
+.footer-github {
+  display: inline-block;
+  flex: none;
+  font-family: "tkoc-github-icon";
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.footer-github::before { content: "\f09b"; }
+
+/* ---------- 右上角 GitHub 角标（NexT 常见的 tholman/github-corners 三角形样式；MIT） ---------- */
+
+.github-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1000;
+  display: block;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  border: 0;
+}
+
+.github-corner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #151513;
+  color: #fff;
+}
+
+.github-corner .octo-arm { transform-origin: 130px 106px; }
+
+/* ---------- 动效关键帧（都很短；reduced-motion 下由文件末尾的全局规则压到 0.01ms） ---------- */
+
+@keyframes tkoc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tkoc-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tkoc-pop {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tkoc-sheen {
+  from { transform: translateX(-100%); }
+  /* 光泽宽 60%，走 166.7% 才完全离开右边缘 */
+  to { transform: translateX(166.7%); }
+}
+
+/* ---------- 响应式三态 ----------
+ * 宽松：>=1200px | 紧凑：768-1199px | 移动/手机：<=767px
+ * 三个范围互斥，只按 CSS 视口宽度判断，不使用高宽比条件。
+ */
+
+/* 紧凑与手机共用：容器两侧留白不足 40px，隐藏丝带，避免盖住工具条右端 */
+@media (max-width: 1199px) {
+  .footer-inner { width: auto; padding-right: 0; padding-left: 0; }
+
+  .github-corner { display: none; }
+}
+
+/* 紧凑模式：768-1199px。仍是两栏，但各卡片去掉间距合成一块白底面板
+   （只保留外阴影与细分隔线），页面外部间距归零；板块原有内边距保留。 */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .main-inner {
+    width: auto;
+    gap: 0;
+    margin: 0;
+    padding-top: 0;
+    border-radius: var(--border-radius);
+    background: var(--content-bg-color);
+    box-shadow: var(--box-shadow);
+  }
+
+  .side-column { gap: 0; }
+
+  .header-inner,
+  .sidebar-inner,
+  .content-wrap {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .sidebar-inner { border-top: 1px solid var(--gainsboro); }
+  .content-wrap { border-left: 1px solid var(--gainsboro); }
+  .site-meta { border-top-left-radius: var(--border-radius); }
+}
+
+/* 移动/手机模式：<=767px。左列叠到主区上方。 */
+@media (max-width: 767px) {
+  .main-inner {
+    flex-direction: column;
+    width: auto;
+    margin: 0;
+    padding-top: 0;
+  }
+
+  .side-column {
+    flex: none;
+    align-self: stretch;
+    width: auto;
+  }
+
+  /* 纵向 flex 里的 align-items: flex-start 会让 .main 按内容最宽行（cloc 的 pre）撑开，
+     结果区就横向溢出页面；这里和 .side-column 一样拉满容器宽度，让 .result 自己滚动 */
+  .main { align-self: stretch; }
+
+  .header-inner,
+  .sidebar-inner { width: auto; }
+
+  /* 手机端：品牌条里的 tkoc 靠左，副标题跟在旁边；主题按钮仍在右侧 */
+  .site-meta {
+    justify-content: flex-start;
+    padding: 0 44px 0 12px;
+  }
+
+  .brand {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 6px;
+    max-width: none;
+    padding: 0;
+  }
+
+  /* 手机端：文件/目录入口变成两个等宽的大按钮 */
+  .pick-links {
+    gap: 8px;
+    padding: 0 20px;
+  }
+
+  .pick-links .menu-item { flex: 1 1 0; }
+
+  .pick-links .menu-item > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    padding: 10px 12px;
+    border: 2px solid var(--grey-lighter);
+    border-radius: 2px;
+    background: var(--whitesmoke);
+    color: var(--text-color);
+    font-size: 14px;
+  }
+
+  .pick-links .menu-item > button > span { border-bottom: 0; }
+
+  .pick-links .menu-item > button:hover:not(:disabled) {
+    background: var(--gainsboro);
+    color: var(--text-color);
+  }
+
+  .pick-links .menu-item > button:disabled {
+    background: var(--whitesmoke);
+    color: var(--grey);
+  }
+
+  .pick-links .menu-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+  }
+
+  .content-wrap { padding: 20px 16px 12px; }
+
+  .toolbar-row { flex-wrap: wrap; }
+
+  .toolbar-fill { display: none; }
+
+  .toolbar .copy { margin-left: auto; }
+
+  .lower { grid-template-columns: minmax(0, 1fr); }
+
+  .tree-panel { max-height: 320px; padding-right: 0; }
+
+  .filter-panel {
+    max-height: none;
+    padding-left: 0;
+    border-top: 1px solid var(--gainsboro);
+    border-left: 0;
+  }
+
+  .empty { padding: 24px 8px; }
+}
+
+/* 系统要求减少动态效果时：不做任何 CSS 动画（连起始帧都不出现），过渡压到 0.01ms。
+   Svelte transition 是 Web Animation，不走这里，见 lib/motion.ts 的 prefersReducedMotion()。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- dark theme ---------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --whitesmoke: #2a2a2a;
+  --gainsboro: #303030;
+  --grey-lighter: #3d3d3d;
+  --grey-light: #4a4a4a;
+  --grey: #7a7a7a;
+  --grey-dark: #9a9a9a;
+  --grey-dim: #b3b3b3;
+  --black-light: #d2d2d2;
+  --black-dim: #e2e2e2;
+  --black-deep: #f0f0f0;
+  --blue-deep: #3a3a3a;
+
+  --text-color: #d4d4d4;
+  --link-color: #d4d4d4;
+  --link-hover-color: #fff;
+  --link-decoration-color: #6a6a6a;
+  --link-decoration-hover-color: #fff;
+  --border-color: #444;
+  --body-bg-color: #121212;
+  --content-bg-color: #1c1c1c;
+  --selection-bg: #414141;
+  --selection-color: #fff;
+
+  --table-border-color: #3a3a3a;
+  --table-cell-border-right-color: #2d2d2d;
+  --table-cell-border-bottom-color: #3a3a3a;
+  --table-row-odd-bg-color: #202020;
+  --table-row-hover-bg-color: #292929;
+
+  --code-foreground: #d0d0d0;
+  --code-background: #2c2c2c;
+  --highlight-background: #171717;
+  --highlight-foreground: #dedede;
+
+  --btn-default-bg: #e8e8e8;
+  --btn-default-color: #151515;
+  --btn-default-border-color: #e8e8e8;
+  --btn-default-hover-bg: #fff;
+  --btn-default-hover-color: #111;
+  --btn-default-hover-border-color: #fff;
+
+  --headband-bg: #111;
+  --brand-bg: #111;
+  --subtitle-color: #a4a4a4;
+  --menu-item-bg-color: #262626;
+  --box-shadow: 0 0 12px rgba(0, 0, 0, 0.38);
+
+  --note-default-border: #8a8a8a;
+  --note-default-bg: #222;
+  --note-default-text: #b8b8b8;
+  --note-danger-border: #df6b65;
+  --note-danger-bg: #2c1c1c;
+  --note-danger-text: #ff8e88;
+
+  --tabs-active-border: #f0f0f0;
+  --danger-color: #ff8a85;
+}
+
+:root[data-theme="dark"] .btn-quiet {
+  --btn-default-bg: #252525;
+  --btn-default-color: #d4d4d4;
+  --btn-default-border-color: #555;
+  --btn-default-hover-bg: #f0f0f0;
+  --btn-default-hover-color: #151515;
+}
+
+:root[data-theme="dark"] .tab-content,
+:root[data-theme="dark"] .tabs ul.nav-tabs li.tab.active {
+  background-color: var(--content-bg-color);
+}
+
+:root[data-theme="dark"] .run-btn.running,
+:root[data-theme="dark"] .run-btn.running:hover {
+  background: #222;
+  border-color: #555;
+  color: #d4d4d4;
+}
+
+:root[data-theme="dark"] .run-btn.running .fill { background-color: #3f3f3f; }
+
+:root[data-theme="dark"] .run-btn.running .live {
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.18) 50%, transparent);
+}
+
+:root[data-theme="dark"] .cli-box .code-copy {
+  border-color: #444;
+  background: #2a2a2a;
+  color: #b3b3b3;
+}
+
+:root[data-theme="dark"] .cli-box .code-copy:hover,
+:root[data-theme="dark"] .cli-box .code-copy:focus-visible {
+  background: #343434;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .ctx-menu {
+  border-color: #444;
+  background: var(--content-bg-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .drop-overlay { background: rgba(8, 8, 8, 0.72); }
+
+:root[data-theme="dark"] .drop-box {
+  border-color: var(--black-light);
+  background: var(--content-bg-color);
+  color: var(--black-light);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .github-corner svg {
+  fill: #e8e8e8;
+  color: #151515;
+}
+
+:root[data-theme="dark"] .menu .menu-item > a:hover,
+:root[data-theme="dark"] .menu .menu-item > button:hover:not(:disabled) {
+  border-bottom-color: transparent;
+}
+
+/* Provider marks become pure white against the dark cards. */
+:root[data-theme="dark"] .provider-logo {
+  filter: brightness(0) invert(1);
+}

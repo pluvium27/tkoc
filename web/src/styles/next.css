@@ -1,0 +1,755 @@
+/*
+ * next.css — tkoc 的 NexT 层（全局样式；由 app.css 在顶部 import，app.css 自己的规则排在其后、优先）
+*
+ * 移植自 Hexo 主题 NexT v5.1.4：
+ *   https://github.com/iissnan/hexo-theme-next  (tag v5.1.4, 2018-01-01, MIT)
+ * 只保留 tkoc 用到的部分。Stylus 变量换成 CSS 自定义属性，mixin 展开成普通声明，
+ * 依赖 hexo-config() 的分支按 tkoc 的取值固定。数值以 docs/images/style-reference.jpg 的
+ * 实测为准（16px 基准）；与 v5.1.4 不同的地方在注释里写明。
+ * 逐条来源与许可见同目录 NEXT-NOTICE.md。
+ */
+
+/* ======================================================================
+ * 变量 — source/css/_variables/base.styl、Pisces.styl、highlight/theme.styl
+ * ====================================================================== */
+
+:root {
+  /* Colors */
+  --whitesmoke: #f5f5f5;
+  --gainsboro: #eee;
+  --grey-lighter: #ddd;
+  --grey-light: #ccc;
+  --grey: #bbb;
+  --grey-dark: #999;
+  --grey-dim: #666;
+  --black-light: #555;
+  --black-dim: #333;
+  --black-deep: #222;
+  --orange: #fc6423;
+  --blue-deep: #262a30;
+
+  /* Scaffolding */
+  --text-color: var(--black-light);
+  --link-color: var(--black-light);
+  --link-hover-color: var(--black-deep);
+  --link-decoration-color: var(--grey-dark);
+  --link-decoration-hover-color: var(--black-deep);
+  --border-color: var(--grey-light);
+  /* Pisces.styl: #f5f7f9；参考图实测整页为 #eeeeee */
+  --body-bg-color: #eee;
+  --content-bg-color: #fff;
+  --selection-bg: var(--blue-deep);
+  --selection-color: #fff;
+
+  /* Typography */
+  --font-family-chinese: "PingFang SC", "Microsoft YaHei";
+  /* base.styl: get_font_family('global'), $font-family-chinese, sans-serif */
+  --font-family-base: "Source Sans 3", var(--font-family-chinese), sans-serif;
+  --font-family-monospace: consolas, Menlo, "SFMono-Regular", "Liberation Mono",
+    var(--font-family-chinese), monospace;
+  /* v5.1.4: 14px（≥1600px 时 16px）；参考图实测 16px */
+  --font-size-base: 16px;
+  --font-size-smallest: 12px;
+  --font-size-smaller: 13px;
+  --font-size-small: 14px;
+  --font-size-medium: 16px;
+  --font-size-large: 18px;
+  --font-size-headings-step: 2px;
+  --line-height-base: 2;
+  --line-height-code-block: 1.6;
+  --font-weight-normal: 400;
+  --font-weight-bold: 600;
+  --font-weight-bolder: 700;
+
+  /* Table */
+  --table-border-color: var(--grey-lighter);
+  --table-cell-border-right-color: var(--gainsboro);
+  --table-cell-border-bottom-color: var(--grey-lighter);
+  --table-row-odd-bg-color: #f9f9f9;
+  --table-row-hover-bg-color: var(--whitesmoke);
+
+  /* Code & Code Blocks（highlight/theme.styl 的 normal 主题） */
+  --code-font-size: 13px;
+  --code-border-radius: 3px;
+  --code-foreground: var(--black-light);
+  --code-background: var(--gainsboro);
+  --highlight-background: #f7f7f7;
+  --highlight-foreground: #4d4d4c;
+
+  /* Buttons（base.styl 的默认按钮：实心深色） */
+  --btn-default-radius: 0;
+  --btn-default-bg: var(--black-deep);
+  --btn-default-color: #fff;
+  --btn-default-border-color: var(--black-deep);
+  --btn-default-hover-bg: #fff;
+  --btn-default-hover-color: var(--black-deep);
+  --btn-default-hover-border-color: var(--black-deep);
+
+  /* Layout sizes（v5.1.4: 960px；参考图实测 1160px = 240 + 12 + 908） */
+  --main-desktop: 1160px;
+  --content-desktop-padding: 40px;
+  --content-tablet-padding: 20px;
+  --content-mobile-padding: 8px;
+  --sidebar-desktop: 240px;
+  --sidebar-offset: 12px;
+
+  /* Headband */
+  --headband-height: 3px;
+  --headband-bg: var(--black-deep);
+
+  /* Site Meta */
+  --brand-color: #fff;
+  --brand-bg: var(--black-deep);
+  /* v5.1.4: 20px；参考图实测 22px */
+  --logo-font-size: 22px;
+  --subtitle-font-size: 13px;
+  /* Pisces.styl: $gray-lighter */
+  --subtitle-color: var(--grey-lighter);
+
+  /* Menu（Pisces/_menu.styl: #f9f9f9；参考图实测 #f5f5f5） */
+  --menu-item-bg-color: #f5f5f5;
+
+  /* Cards：Pisces.styl 把 $box-shadow / $border-radius 设为 initial，
+     参考图里的卡片是直角 + 约 10px 的淡投影（实测边缘 #e1e1e1，10px 处回到 #eee） */
+  --box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+  --border-radius: 0;
+
+  /* Note colors（base.styl；底色 = lighten(边框色, 94%)） */
+  --note-default-border: #777;
+  --note-default-bg: #f7f7f7;
+  --note-default-text: #777;
+  --note-danger-border: #d9534f;
+  --note-danger-bg: #fdf5f4;
+  --note-danger-text: #d9534f;
+
+  /* tkoc：tabs.styl 的激活色原为 $orange，参考图全页无橙色，这里保持单色 */
+  --tabs-active-border: var(--black-deep);
+}
+
+/* ======================================================================
+ * _common/scaffolding/base.styl
+ * ====================================================================== */
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-color);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  position: relative;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--text-color);
+  background: var(--body-bg-color);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  padding: 0;
+  font-weight: bold;
+  line-height: 1.5;
+  font-family: var(--font-family-base);
+}
+
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 20px 0 15px;
+}
+
+/* 24px 起、每级 -2px（v5.1.4）；h1/h2 取参考图实测的 24px / 22px */
+h1 { font-size: 24px; }
+h2 { font-size: 22px; }
+h3 { font-size: 20px; }
+h4 { font-size: 18px; }
+h5 { font-size: 16px; }
+h6 { font-size: 14px; }
+
+p {
+  margin: 0 0 20px;
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: none;
+  outline: none;
+  border-bottom: 1px solid var(--link-decoration-color);
+  word-wrap: break-word;
+}
+
+a:hover {
+  color: var(--link-hover-color);
+  border-bottom-color: var(--link-decoration-hover-color);
+}
+
+img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+hr {
+  margin: 40px 0;
+  height: 3px;
+  border: none;
+  background-color: var(--grey-lighter);
+  background-image: repeating-linear-gradient(-45deg, #fff, #fff 4px, transparent 4px, transparent 8px);
+}
+
+blockquote {
+  margin: 0;
+  padding: 0 15px;
+  color: var(--grey-dim);
+  border-left: 4px solid var(--grey-lighter);
+}
+
+blockquote cite::before {
+  content: "-";
+  padding: 0 5px;
+}
+
+dt {
+  font-weight: var(--font-weight-bolder);
+}
+
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+kbd {
+  border: 1px solid var(--grey-light);
+  border-radius: 0.2em;
+  box-shadow: 0.1em 0.1em 0.2em rgba(0, 0, 0, 0.1);
+  background-color: #f9f9f9;
+  background-image: linear-gradient(#eee, #fff, #eee);
+  font-family: inherit;
+  padding: 0.1em 0.3em;
+  white-space: nowrap;
+}
+
+/* ======================================================================
+ * _common/components/buttons.styl
+ * ====================================================================== */
+
+.btn {
+  display: inline-block;
+  padding: 0 20px;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--btn-default-color);
+  background: var(--btn-default-bg);
+  border: 2px solid var(--btn-default-border-color);
+  border-radius: var(--btn-default-radius);
+  text-decoration: none;
+  transition-property: background-color;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-in-out;
+  transition-delay: 0s;
+}
+
+.btn:hover {
+  border-color: var(--btn-default-hover-border-color);
+  color: var(--btn-default-hover-color);
+  background: var(--btn-default-hover-bg);
+}
+
+.btn + .btn {
+  margin: 0 0 8px 8px;
+}
+
+/* 18em / 14：图标占位宽度 */
+.btn .fa-fw {
+  width: 1.2857em;
+  text-align: left;
+}
+
+/* Pisces.styl 对按钮的覆盖：白底、2px 深灰描边、2px 圆角，hover 反色 */
+.btn-quiet {
+  --btn-default-radius: 2px;
+  --btn-default-bg: #fff;
+  --btn-default-color: var(--text-color);
+  --btn-default-border-color: var(--text-color);
+  --btn-default-hover-bg: var(--black-deep);
+  --btn-default-hover-color: #fff;
+}
+
+/* ======================================================================
+ * _common/scaffolding/tables.styl
+ * ====================================================================== */
+
+table {
+  margin: 20px 0;
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: 1px solid var(--table-border-color);
+  font-size: 14px;
+  table-layout: fixed;
+  word-wrap: break-all;
+}
+
+table > tbody > tr:nth-of-type(odd) {
+  background-color: var(--table-row-odd-bg-color);
+}
+
+table > tbody > tr:hover {
+  background-color: var(--table-row-hover-bg-color);
+}
+
+caption,
+th,
+td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: normal;
+}
+
+th,
+td {
+  border-bottom: 3px solid var(--table-cell-border-bottom-color);
+  border-right: 1px solid var(--table-cell-border-right-color);
+}
+
+th {
+  padding-bottom: 10px;
+  font-weight: 700;
+}
+
+td {
+  border-bottom-width: 1px;
+}
+
+/* ======================================================================
+ * _common/components/highlight/highlight.styl（pre / code 部分）
+ * ====================================================================== */
+
+pre,
+code {
+  font-family: var(--font-family-monospace);
+}
+
+code {
+  padding: 2px 4px;
+  word-wrap: break-word;
+  color: var(--code-foreground);
+  background: var(--code-background);
+  border-radius: var(--code-border-radius);
+  font-size: var(--code-font-size);
+}
+
+pre {
+  overflow: auto;
+  margin: 20px 0;
+  padding: 10px;
+  font-size: var(--code-font-size);
+  color: var(--highlight-foreground);
+  background: var(--highlight-background);
+  line-height: var(--line-height-code-block);
+}
+
+pre code {
+  padding: 0;
+  color: var(--highlight-foreground);
+  background: none;
+  text-shadow: none;
+}
+
+/* ======================================================================
+ * _common/outline/outline.styl + _schemes/Pisces/_layout.styl
+ * ====================================================================== */
+
+.container {
+  position: relative;
+  min-height: 100%;
+}
+
+.main-inner {
+  margin: 0 auto;
+  width: var(--main-desktop);
+}
+
+.content-wrap {
+  box-sizing: border-box;
+  padding: var(--content-desktop-padding);
+  background: var(--content-bg-color);
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+}
+
+/* Pisces/_layout.styl 的 .header-inner 是 absolute + 240px 宽；tkoc 把它放进
+   左侧的纵向 flex 列里（见 app.css 的 .side-column），这里只保留卡片外观 */
+.header {
+  background: transparent;
+}
+
+.header-inner {
+  position: relative;
+  background: var(--content-bg-color);
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+}
+
+/* ======================================================================
+ * headerband.styl + site-meta.styl + _schemes/Pisces/_brand.styl
+ * ====================================================================== */
+
+.headband {
+  height: var(--headband-height);
+  background: var(--headband-bg);
+}
+
+/* v5.1.4: padding 20px 0；参考图的品牌块高约 113px，这里取 24px */
+.site-meta {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  color: #fff;
+  background: var(--brand-bg);
+}
+
+.brand {
+  position: relative;
+  display: inline-block;
+  padding: 0 40px;
+  color: var(--brand-color);
+  background: var(--brand-bg);
+  border-bottom: none;
+}
+
+.site-title {
+  display: inline-block;
+  margin: 0;
+  vertical-align: top;
+  line-height: 36px;
+  font-size: var(--logo-font-size);
+  font-weight: normal;
+}
+
+.site-subtitle {
+  margin: 10px 10px 0;
+  font-size: var(--subtitle-font-size);
+  font-weight: initial;
+  color: var(--subtitle-color);
+}
+
+/* ======================================================================
+ * header/menu.styl + _schemes/Pisces/_menu.styl
+ * 菜单行：5px 20px 内边距、line-height 2、hover 整行变色；图标占位 18em/14。
+ * v5.1.4 的字号是 13px，tkoc 的菜单是中文，取 14px（行高 38px，参考图 36px）。
+ * ====================================================================== */
+
+.menu {
+  margin-top: 20px;
+  padding-left: 0;
+  text-align: center;
+}
+
+.menu .menu-item {
+  display: block;
+  margin: 0;
+  list-style: none;
+}
+
+.menu .menu-item > a,
+.menu .menu-item > button {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 5px 20px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: inherit;
+  color: var(--text-color);
+  text-align: left;
+  text-decoration: none;
+  transition-property: background-color;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-in-out;
+  transition-delay: 0s;
+}
+
+.menu .menu-item > a:hover,
+.menu .menu-item > button:hover:not(:disabled) {
+  background: var(--menu-item-bg-color);
+  border-bottom-color: #fff;
+}
+
+.menu .menu-item > button:disabled {
+  color: var(--grey);
+  cursor: default;
+}
+
+/* .fa { margin-right: 5px } 的位置：tkoc 用内联 SVG 图标 */
+.menu-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  fill: currentColor;
+}
+
+/* 菜单计数徽标（参考图实测：#ccc 胶囊、白字、圆角 10px） */
+.badge {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 0.35em;
+  padding: 2px 5px;
+  border-radius: 10px;
+  background: var(--grey-light);
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+}
+
+/* ======================================================================
+ * sidebar/sidebar.styl + _schemes/Pisces/_sidebar.styl
+ * ====================================================================== */
+
+.sidebar-inner {
+  box-sizing: border-box;
+  width: var(--sidebar-desktop);
+  color: var(--text-color);
+  background: var(--content-bg-color);
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+}
+
+.site-overview {
+  text-align: left;
+}
+
+.links-of-blogroll {
+  margin-top: 20px;
+  padding: 3px 0 0;
+  border-top: 1px dotted var(--grey-light);
+  font-size: 13px;
+  text-align: center;
+}
+
+.links-of-blogroll-title {
+  margin-top: 0;
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+.links-of-blogroll-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links-of-blogroll-item {
+  padding: 0;
+}
+
+.links-of-blogroll-item a {
+  box-sizing: border-box;
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ======================================================================
+ * post/post.styl、post-meta.styl、post-nav.styl（正文区用到的部分）
+ * ====================================================================== */
+
+.post-body {
+  font-family: var(--font-family-base);
+}
+
+.post-meta {
+  color: var(--grey-dark);
+  font-size: 12px;
+}
+
+.post-meta-divider {
+  margin: 0 0.5em;
+}
+
+.post-nav {
+  margin-top: 15px;
+  border-top: 1px solid var(--gainsboro);
+}
+
+/* ======================================================================
+ * tags/tabs.styl
+ * 标签页：上边 3px 激活线 + 左右 1px 描边，内容区 1px 描边并与激活标签连成一体。
+ * v5.1.4 用 ul { margin-bottom: -1px } 让激活标签的白底盖住内容区上边框；
+ * tkoc 的标签行里还有标签文字和 Copy 按钮，改为内容区上移 1px（见 app.css）。
+ * ====================================================================== */
+
+.tabs {
+  position: relative;
+  display: block;
+  margin-bottom: 20px;
+  padding-top: 10px;
+}
+
+.tabs ul.nav-tabs {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.tabs ul.nav-tabs li.tab {
+  margin: 0 0.25em 0 0;
+  border-top: 3px solid transparent;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
+  list-style-type: none;
+}
+
+.tabs ul.nav-tabs li.tab > a,
+.tabs ul.nav-tabs li.tab > button {
+  display: block;
+  width: 100%;
+  padding: 0.25em 0.75em;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.8em;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabs ul.nav-tabs li.tab.active {
+  position: relative;
+  z-index: 1;
+  border-top: 3px solid var(--tabs-active-border);
+  border-left: 1px solid var(--table-border-color);
+  border-right: 1px solid var(--table-border-color);
+  background-color: #fff;
+}
+
+.tabs ul.nav-tabs li.tab.active > a,
+.tabs ul.nav-tabs li.tab.active > button {
+  color: var(--link-color);
+  cursor: default;
+}
+
+.tab-content {
+  background-color: #fff;
+}
+
+.tab-pane {
+  border: 1px solid var(--table-border-color);
+  padding: 20px 20px 0;
+}
+
+.tab-pane:not(.active) {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+/* ======================================================================
+ * tags/note.styl（simple 样式：1px 描边 + 5px 左侧色条）
+ * ====================================================================== */
+
+.note {
+  position: relative;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid var(--gainsboro);
+  border-left-width: 5px;
+}
+
+.note.default {
+  border-left-color: var(--note-default-border);
+}
+
+.note.danger {
+  border-left-color: var(--note-danger-border);
+}
+
+.note > :first-child {
+  margin-top: 0;
+}
+
+.note > :last-child {
+  margin-bottom: 0;
+}
+
+/* ======================================================================
+ * components/footer/footer.styl + _schemes/Pisces/_layout.styl
+ * ====================================================================== */
+
+.footer {
+  font-size: 14px;
+  color: var(--grey-dark);
+}
+
+.footer-inner {
+  box-sizing: border-box;
+  margin: 20px auto;
+  width: var(--main-desktop);
+  padding-left: 260px;
+  text-align: center;
+}
+
+/* ======================================================================
+ * GitHub corner — tholman/github-corners（MIT）
+ * 挥手的动作与关键帧原样移植；三角形 octocat 与配色见 app.css 的 .github-corner。
+ * ====================================================================== */
+
+@keyframes octocat-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  20%,
+  60% {
+    transform: rotate(-25deg);
+  }
+
+  40%,
+  80% {
+    transform: rotate(10deg);
+  }
+}
+
+.github-corner:hover .octo-arm {
+  animation: octocat-wave 560ms ease-in-out;
+}
+
+@media (max-width: 500px) {
+  .github-corner:hover .octo-arm {
+    animation: none;
+  }
+
+  .github-corner .octo-arm {
+    animation: octocat-wave 560ms ease-in-out;
+  }
+}

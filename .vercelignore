@@ -1,6 +1,11 @@
-# Vercel builds the static site from web/; skip local-only sources and scratch.
-/build
+# Only the locally built static site in build/web is uploaded.
+# Compilation happens locally before running `vercel deploy`.
+/build/target
+/build/*.zip
+/build/tkoc.wasm
+/build/tkoc.webc
+/web
 /tests
 /docs
-/web/node_modules
-/web/.svelte-kit
+/src
+/scripts

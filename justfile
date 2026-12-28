@@ -30,6 +30,10 @@ dev: webc
 iga-zip: web
     bash scripts/make-iga-zip.sh
 
+# Build locally and deploy the static site to Vercel
+deploy-vercel: build
+    vercel deploy --prod
+
 # Run the Rust test suite
 test:
     cargo test

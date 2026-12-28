@@ -43,7 +43,7 @@ wasmer run --net --env TKOC_SITE=https://<当前访问域名> --volume .:/cwd ht
 
 “在命令行使用”代码块下方有“在 AI Agent 中使用”入口：标题本身可展开/折叠 prompt 文本块（默认折叠），标题旁内联“复制 prompt”按钮，会把一段可直接交给 AI Agent 的 prompt 放入剪贴板，其中的站点地址在浏览器里替换为当前 `window.location.origin`。
 
-**分词器由 wasm 自己下载**：`--tokenizer interactive` 会从当前站点拉取 `tokenizers/catalog.json`，在 stderr 列出提供方和模型（共享同一 tokenizer 的模型也各自列出），读取一行 stdin（编号或名字，逗号分隔；直接回车使用 catalog 的默认勾选，当前默认只勾选 `deepseek-v4.1-flash`），再按需下载所选词表。远程下载词表时会在 stderr 上显示进度条（百分比/大小），stdout 的报告不受影响。也可以显式写 `--tokenizer deepseek-v4.1-flash` 或共享文件的模型名（如 `gemma-4-31b`、`kimi-k3.1-pro`）：本地路径、`./tokenizers/<名字>.json.gz`、旧版 `<名字>.json`、任意 URL 也都支持；本地和远程都会按 catalog 的 `path` 解析到共享文件。下载在 wasm 内用 WASIX 套接字 + rustls 完成，需要 `--net`；站点用 `TKOC_SITE` 指定，wasm 内置的默认回退站点是 `https://tkoc.pluv27.top`，网页生成的命令总是传入当前访问域名。浏览器端仍由页面用相对地址 fetch 分词器（`wasix_32v1` 导入在浏览器端只是 ENOSYS 桩）。内置词表以 gzip 预压缩存储；浏览器、CLI 与核心加载器都会在读取时解压，并兼容未压缩的 `tokenizer.json`。执行 `just wasm` 或 `just dev` 后，仓库根目录也会有 `tkoc.wasm`；`tokenizers` 是指向 `web/public/tokenizers` 的符号链接，本地仓库开发的命令如下。
+**分词器由 wasm 自己下载**：`--tokenizer interactive` 会从当前站点拉取 `tokenizers/catalog.json`，在 stderr 列出提供方和模型（共享同一 tokenizer 的模型也各自列出），读取一行 stdin（编号或名字，逗号分隔；直接回车使用 catalog 的默认勾选，当前默认只勾选 `deepseek-v4.1-flash`），再按需下载所选词表。远程下载词表时会在 stderr 上显示进度条（百分比/大小），stdout 的报告不受影响。也可以显式写 `--tokenizer deepseek-v4.1-flash` 或共享文件的模型名（如 `gemma-4-31b`、`kimi-k3.1-pro`）：本地路径、`./tokenizers/<名字>.json.gz`、旧版 `<名字>.json`、任意 URL 也都支持；本地和远程都会按 catalog 的 `path` 解析到共享文件。下载在 wasm 内用 WASIX 套接字 + rustls 完成，需要 `--net`；站点用 `TKOC_SITE` 指定，wasm 内置的默认回退站点是 `https://tkoc.pluv27.top`，网页生成的命令总是传入当前访问域名。浏览器端仍由页面用相对地址 fetch 分词器（`wasix_32v1` 导入在浏览器端只是 ENOSYS 桩）。内置词表以 gzip 预压缩存储；浏览器、CLI 与核心加载器都会在读取时解压，并兼容未压缩的 `tokenizer.json`。执行 `just wasm` 或 `just dev` 后，仓库根目录也会有 `tkoc.wasm`；本地仓库开发的命令如下。
 
 ```sh
 # 在 tkoc 仓库根目录执行；把 /work/src 换成你想统计的目录。
@@ -132,7 +132,7 @@ vercel deploy --prod
 ```text
 Cargo.toml / src/        Rust crate：tokenizer（BPE 等）、lang、abi、cli
 web/                     Svelte 5 + TypeScript + Vite 前端
-web/public/tokenizers/   内置词表 gzip JSON + catalog.json（也通过根目录 tokenizers 符号链接给 CLI 用）
+web/public/tokenizers/   内置词表 gzip JSON + catalog.json
 web/src/styles/          NexT v5.1.4 移植样式与来源许可说明（NEXT-NOTICE.md）
 web/src/assets/provider-logos/  各模型提供方的 logo（SVG/PNG）与来源（Lobe Icons / ModelBest；NOTICE.md）
 web/src/assets/fonts/    Source Sans 3 与 Font Awesome 单字形子集 + 许可/NOTICE

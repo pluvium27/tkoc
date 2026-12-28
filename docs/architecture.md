@@ -24,11 +24,9 @@ src/cli/**                     WASI CLI（Agent B）
 web/                           Svelte 前端（M4 前端 Agent 独占源码；不要动 web/public/tokenizers）
 web/public/tokenizers/**       内置词表 gzip JSON + catalog.json（见 docs/tokenizers.md）
 web/public/tkoc.wasm           构建产物（构建脚本从 core 拷贝）
-tokenizers -> web/public/tokenizers   根目录符号链接，供 CLI 使用
 docs/images/draftv1.jpg        手绘稿
 docs/                          架构、词表说明、路线图与图片
 tests/                         独立验收测试、fixtures、tokenizer 测试数据
-tokenizer.json.d/              用户原始词表（不要改）
 ```
 
 文件归属：Agent A 只写 `src/tokenizer/**`；Agent B 只写 `src/main.rs`、`src/lang.rs`、`src/lang_data.rs`、`src/abi.rs`、`src/cli/**`；前端只写 `web/**` 中除 `web/public/tokenizers/**` 外的内容；Lead 负责 Cargo.toml、构建脚本、集成、验收。不要改别人的文件，不要执行 `cargo add`/修改 Cargo.toml（依赖已备好，见 Cargo.toml）。不要用 BrowserOS/browserneo 做浏览器测试。
@@ -68,8 +66,6 @@ impl Tokenizer {
 - 用 Python oracle 生成至少覆盖：Go/JS/Python/Markdown 片段、中文、emoji、CRLF、空文本、长字符串、特殊 added token 完整/部分、Gemma 的空格/▁/byte fallback、Kimi 的 NFC 组合字符；22 个唯一词表文件每个当前 71 条样本，写入 golden JSON（测试不依赖 Python）。
 - 单元测试放模块内（crate 是 bin，无 lib target）；可以用 `include_str!("...")` 读取 `tests/tokenizer-data`。
 - `cargo test` 必须通过（只跑 tokenizer 测试时可用 `cargo test tokenizer::` 之类的过滤）。
-
-v1 Go 参考实现位于 `/tmp/tkoc-v1-backup/internal/tokenizer`，可用于移植算法；不要直接依赖 v1 的代码编译。
 
 ## 3. WASM 双模式契约
 

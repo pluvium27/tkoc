@@ -22,6 +22,3 @@ __pycache__/
 
 # Local release archives
 /release/
-
-# Local upstream tokenizer sources (not needed at runtime; built-ins live in web/public/tokenizers/)
-/tokenizer.json.d/

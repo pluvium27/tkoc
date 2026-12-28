@@ -1,6 +1,6 @@
 # 词表与分词预设
 
-站点的内置词表放在 `web/public/tokenizers/`，与根目录的 `tokenizers` 符号链接指向同一份文件。当前共有 **36 个模型条目**，但只有 **22 个预压缩的 `<文件>.json.gz`**（原始 JSON 不进仓库）：不同模型如果使用同一份 tokenizer，会在列表中分别显示，并在 `catalog.json` 里指向同一个 `path`。`catalog.json` 记录解压后的 `size` 与 `sha256`，以及压缩文件的 `downloadSize`。
+站点的内置词表放在 `web/public/tokenizers/`。当前共有 **36 个模型条目**，但只有 **22 个预压缩的 `<文件>.json.gz`**（原始 JSON 不进仓库）：不同模型如果使用同一份 tokenizer，会在列表中分别显示，并在 `catalog.json` 里指向同一个 `path`。`catalog.json` 记录解压后的 `size` 与 `sha256`，以及压缩文件的 `downloadSize`。
 
 浏览器按需下载后校验并缓存解压后的 JSON 字节（IndexedDB 以原始 SHA-256 为键）：如果静态服务器给 `.json.gz` 响应加了 `Content-Encoding: gzip`，`fetch` 已自动解压；如果服务器直接返回原始 gzip 字节，页面会用 `DecompressionStream` 解压。浏览器端不支持 `DecompressionStream` 时（且确实收到未解压 gzip）会给出明确错误。CLI 先读本地路径/`./tokenizers/<id>.json.gz`（也兼容旧的 `<id>.json`）；模型条目共享文件时通过本地 `./tokenizers/catalog.json` 的 `path` 解析，远程下载时通过站点 catalog 解析。也可以直接给本地路径或 URL。
 
@@ -12,14 +12,14 @@
 
 | 厂商 | 压缩文件 | 显示的模型条目 | 原始大小 | 下载大小（gzip -9） | SHA-256 (前 16 位) | 来源 / 许可 |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| DeepSeek | `deepseek-v4.1-flash.json.gz` | `deepseek-v4.1-flash` | 6.07 MiB | 1.78 MiB | `c90dfa01249db1be` | 用户本地 `tokenizer.json.d/ds-v4.1-flash/tokenizer.json` |
-| DeepSeek | `deepseek-v4-pro.json.gz` | `deepseek-v4-pro` | 6.07 MiB | 1.78 MiB | `8f9f37ca37fdc4f5` | 用户本地 `tokenizer.json.d/ds-v4-pro/tokenizer.json` |
-| DeepSeek | `deepseek-v4-flash.json.gz` | `deepseek-v4-flash` | 6.07 MiB | 1.78 MiB | `89085f12ef79460a` | 用户本地 `tokenizer.json.d/ds-v4-flash/tokenizer.json` |
+| DeepSeek | `deepseek-v4.1-flash.json.gz` | `deepseek-v4.1-flash` | 6.07 MiB | 1.78 MiB | `c90dfa01249db1be` | 用户提供的 `tokenizer.json` |
+| DeepSeek | `deepseek-v4-pro.json.gz` | `deepseek-v4-pro` | 6.07 MiB | 1.78 MiB | `8f9f37ca37fdc4f5` | 用户提供的 `tokenizer.json` |
+| DeepSeek | `deepseek-v4-flash.json.gz` | `deepseek-v4-flash` | 6.07 MiB | 1.78 MiB | `89085f12ef79460a` | 用户提供的 `tokenizer.json` |
 | DeepSeek | `deepseek-v3.2.json.gz` | `deepseek-v3.2` | 7.48 MiB | 1.83 MiB | `cd050be35cae877f` | HF `deepseek-ai/DeepSeek-V3.2` 的 `tokenizer.json`；MIT |
 | DeepSeek | `deepseek-v3.1.json.gz` | `deepseek-v3.1` | 7.48 MiB | 1.83 MiB | `32b34a41212e92f6` | HF `deepseek-ai/DeepSeek-V3.1` 的 `tokenizer.json`；MIT |
 | DeepSeek | `deepseek-v3.json.gz` | `deepseek-v3` | 7.48 MiB | 1.83 MiB | `621ac2e32d0dba65` | HF `deepseek-ai/DeepSeek-V3` 的 `tokenizer.json`；DeepSeek LICENSE-MODEL（自定义模型许可，含用途限制；代码为 MIT） |
 | DeepSeek | `deepseek-r1.json.gz` | `deepseek-r1` | 7.48 MiB | 1.83 MiB | `ecb6f9fc36989434` | HF `deepseek-ai/DeepSeek-R1` 的 `tokenizer.json`；MIT |
-| Qwen | `qwen-4-35b-a3b.json.gz` | `qwen-4-35b-a3b` | 12.69 MiB | 3.38 MiB | `acfb8b5f1aefe5b6` | 用户本地 `tokenizer.json.d/qwen-4-35b-a3b/tokenizer.json` |
+| Qwen | `qwen-4-35b-a3b.json.gz` | `qwen-4-35b-a3b` | 12.69 MiB | 3.38 MiB | `acfb8b5f1aefe5b6` | 用户提供的 `tokenizer.json` |
 | Qwen | `qwen3.5+qwen3.6.json.gz` | `qwen3.5-0.8b` / `qwen3.5-2b` / `qwen3.5-4b` / `qwen3.5-9b` / `qwen3.5-27b` / `qwen3.5-35b-a3b` / `qwen3.5-122b-a10b` / `qwen3.5-397b-a17b` / `qwen3.6-27b` / `qwen3.6-35b-a3b` | 12.21 MiB | 3.35 MiB | `5f9e4d4901a92b99` | HF `Qwen/Qwen3.5-*`（0.8B/2B/4B/9B/27B/35B-A3B/122B-A10B/397B-A17B）与 `Qwen/Qwen3.6-27B` / `Qwen/Qwen3.6-35B-A3B` 共用此文件；Apache-2.0 |
 | Qwen | `qwen3.8-27b.json.gz` | `qwen3.8-27b` | 12.22 MiB | 3.35 MiB | `0997f410c57a1f4e` | HF `Qwen/Qwen3.8-27B`；Apache-2.0 |
 | Qwen | `qwen3-8b.json.gz` | `qwen3-8b` | 10.89 MiB | 1.96 MiB | `aeb13307a71acd8f` | HF `Qwen/Qwen3-8B`；Apache-2.0 |
@@ -39,7 +39,7 @@
 - 首次勾选某个模型时才会加载；未缓存的词表下载期间，行右侧显示 `已下载/总量 (kB/S)`，按压缩后的下载大小计。完成后行右侧显示 `✓ 下载大小`（gzip 大小），鼠标悬停/标题同时给出“下载大小（解压后大小）”；`entryTitle` 中的原始大小仍是解压后的词表大小。解压后的原始字节缓存在 IndexedDB；刷新后若 IndexedDB 已有元数据，会直接显示 `✓` 且不会重新下载。模型条目即使共享文件也各自显示、各自勾选；下载其中一个后，其他共享 SHA 的模型会直接复用 IndexedDB 缓存，不会重复下载。
 - 勾选状态缓存在 `localStorage` 的 `tkoc-tokenizers`，分组展开状态缓存在 `tkoc-tokenizer-groups`；本地新增的词表条目也会随缓存恢复。
 - 上游模型/词表受各自许可证约束（例如 Gemma、Kimi 的模型许可证，以及 MiniMax 的社区许可）。本仓库只是把它们作为本地统计工具的输入格式示例；公开分发或商用前请自行核对上游许可。
-- DeepSeek V4 的三个文件和 `qwen-4-35b-a3b` 来自用户提供的 `tokenizer.json.d`，不要修改源文件（仓库里只保留它们对应的 `.json.gz`）；`deepseek-v3` / `deepseek-v3.1` / `deepseek-r1` / `deepseek-v3.2` 取自 HF 官方仓库的 `tokenizer.json`。
+- DeepSeek V4 的三个文件和 `qwen-4-35b-a3b` 来自用户提供的 `tokenizer.json`（仓库里只保留它们对应的 `.json.gz`）；`deepseek-v3` / `deepseek-v3.1` / `deepseek-r1` / `deepseek-v3.2` 取自 HF 官方仓库的 `tokenizer.json`。
 - DeepSeek V3 / V3.1 / R1 / V3.2 的 vocab、merges 与 pre_tokenizer 相同，但 `added_tokens` 互不相同（V3.1 增加搜索标记，V3.1/R1 增加 `<think>`/`</think>`，V3.2 增加 `｜DSML｜` 与 `<dsml:`/`</dsml:`），所以分别保留四个文件，不能共用。
 - 目录里的 `catalog.json` 是站点与 CLI 共用的清单；更新默认勾选或新增模型时同时更新清单与压缩文件。共享文件的模型各自有 `id/name`，`path` 可以相同；CLI 的模型别名会按 catalog 的 `path` 找到文件。
 - MiniMax 提供方图标来自 Lobe Icons；MiniCPM 使用面壁智能（ModelBest）官网的 logo（240×240 PNG，来源与商标说明见 [web/src/assets/provider-logos/NOTICE.md](../web/src/assets/provider-logos/NOTICE.md)）。

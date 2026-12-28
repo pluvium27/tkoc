@@ -13,7 +13,34 @@ wasm:
 
 # Package the wasm into a WebC (needs the wasmer CLI)
 webc: wasm
-    bash scripts/build-webc.sh
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    cp build/tkoc.wasm "$tmp/tkoc.wasm"
+    version=$(awk -F'"' '/^version = / { print $2; exit }' Cargo.toml)
+    cat > "$tmp/wasmer.toml" <<EOF
+    [package]
+    name = "tkoc"
+    version = "$version"
+    description = "Count LLM tokens in source code"
+
+    [[module]]
+    name = "tkoc"
+    source = "tkoc.wasm"
+    abi = "wasi"
+
+    [module.interfaces]
+    wasi = "0.1.0-unstable"
+
+    [[command]]
+    name = "tkoc"
+    module = "tkoc"
+    runner = "wasi"
+    EOF
+    wasmer package build "$tmp" -o "$tmp/tkoc.webc"
+    install -Dm644 "$tmp/tkoc.webc" build/tkoc.webc
+    echo "build-webc: wrote build/tkoc.webc"
 
 # Build the web frontend (installs dependencies first)
 web: webc
@@ -26,13 +53,16 @@ build: web
 dev: webc
     cd web && pnpm install && pnpm dev --host 127.0.0.1
 
-# Build the site and package IGA Pages upload archives (build/*.zip)
-iga-zip: web
-    bash scripts/make-iga-zip.sh
-
 # Build locally and deploy the static site to Vercel
 deploy-vercel: build
     vercel deploy --prod
+
+# Build locally and deploy the static site to IGA Pages
+deploy-iga: build
+    rm -rf .iga/static
+    mkdir -p .iga
+    cp -R build/web .iga/static
+    iga pages deploy --prebuilt
 
 # Run the Rust test suite
 test:
@@ -52,7 +82,7 @@ check:
 
 # Remove build artifacts and installed dependencies; keeps web/public sources
 clean:
-    rm -rf build web/node_modules web/.svelte-kit
+    rm -rf build web/node_modules web/.svelte-kit .iga/static
 
 # List recipes
 list:

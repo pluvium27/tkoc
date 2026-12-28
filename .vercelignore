@@ -1,11 +1,10 @@
 # Only the locally built static site in build/web is uploaded.
 # Compilation happens locally before running `vercel deploy`.
 /build/target
-/build/*.zip
 /build/tkoc.wasm
 /build/tkoc.webc
+/.iga
 /web
 /tests
 /docs
 /src
-/scripts

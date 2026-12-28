@@ -2,7 +2,7 @@
   import { files } from "../../state/files.svelte";
   import { run } from "../../state/run.svelte";
   import { tokenizers } from "../../state/tokenizers.svelte";
-  import webcUrl from "../../assets/tkoc.webc?url";
+  import webcUrl from "../../../../build/tkoc.webc?url";
   import { SITE_TITLE, SITE_SUBTITLE, agentPromptFor, cliCommandFor, siteOrigin } from "../config";
   import AgentPrompt from "./AgentPrompt.svelte";
   import CodeCopyButton from "./CodeCopyButton.svelte";

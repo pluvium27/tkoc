@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Build the two IGA Pages archives from an already-built site.
-#   release/tkoc-iga-upload.zip  source + prebuilt wasm/webc for the console
-#                                "上传文件创建" flow (IGA builds web only)
-#   release/tkoc-iga-dist.zip    fully built static site for IGA CLI upload
+#   build/tkoc-iga-upload.zip  source + prebuilt wasm/webc for the console
+#                              "上传文件创建" flow (IGA builds web only)
+#   build/tkoc-iga-dist.zip    fully built static site for IGA CLI upload
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-for required in web/dist/index.html web/public/tkoc.wasm web/src/assets/tkoc.webc; do
+for required in build/web/index.html build/tkoc.wasm build/tkoc.webc; do
   if [ ! -f "$required" ]; then
     echo "make-iga-zip: $required is missing; run 'just build' first" >&2
     exit 1
@@ -17,23 +17,30 @@ done
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-mkdir -p release
+mkdir -p build
 
-# The IGA console upload expects project source at the archive root. Put web/
-# there, drop local build output, and keep the prebuilt wasm plus hashed webc.
+# The IGA console upload expects the project source at the archive root. Keep
+# the repo layout (web/ plus the prebuilt build/ assets) so Vite resolves the
+# generated wasm/webc exactly as it does locally; IGA only runs the web build.
+mkdir -p "$stage/web" "$stage/build"
 tar -C web \
   --exclude='./node_modules' \
   --exclude='./dist' \
+  --exclude='./build' \
   --exclude='./.svelte-kit' \
   --exclude='./.gitignore' \
   --exclude='./.DS_Store' \
-  -cf - . | tar -C "$stage" -xf -
+  --exclude='./public/tkoc.wasm' \
+  --exclude='./src/assets/tkoc.webc' \
+  -cf - . | tar -C "$stage/web" -xf -
+install -Dm644 build/tkoc.wasm "$stage/build/tkoc.wasm"
+install -Dm644 build/tkoc.webc "$stage/build/tkoc.webc"
 
 cat > "$stage/iga.json" <<'EOF'
 {
-  "installCommand": "npx --yes pnpm@12.23.0 install --frozen-lockfile",
-  "buildCommand": "npx --yes pnpm@12.23.0 build",
-  "outputDirectory": "dist"
+  "installCommand": "cd web && npx --yes pnpm@12.23.0 install --frozen-lockfile",
+  "buildCommand": "cd web && npx --yes pnpm@12.23.0 build",
+  "outputDirectory": "build/web"
 }
 EOF
 
@@ -49,8 +56,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as arch
 PY
 }
 
-zip_dir "$stage" release/tkoc-iga-upload.zip
-zip_dir web/dist release/tkoc-iga-dist.zip
+zip_dir "$stage" build/tkoc-iga-upload.zip
+zip_dir build/web build/tkoc-iga-dist.zip
 
 echo "make-iga-zip: wrote:"
-ls -lh release/tkoc-iga-upload.zip release/tkoc-iga-dist.zip
+ls -lh build/tkoc-iga-upload.zip build/tkoc-iga-dist.zip

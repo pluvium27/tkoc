@@ -46,7 +46,7 @@ rustup toolchain install "$RUST_VERSION" --profile minimal
 rustup target add "$RUST_TARGET" --toolchain "$RUST_VERSION"
 
 cargo +"$RUST_VERSION" build --locked --release --target "$RUST_TARGET"
-install -Dm644 "target/$RUST_TARGET/release/tkoc.wasm" web/public/tkoc.wasm
+install -Dm644 "build/target/$RUST_TARGET/release/tkoc.wasm" build/tkoc.wasm
 
 # wasmer can run remote .webc packages but not raw .wasm URLs. Vercel's image
 # has no wasmer, so fetch the pinned CLI just to package tkoc.webc.

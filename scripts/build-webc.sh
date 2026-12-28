@@ -6,7 +6,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-wasm=web/public/tkoc.wasm
+wasm=build/tkoc.wasm
 if [ ! -f "$wasm" ]; then
   echo "build-webc: $wasm is missing; run 'just wasm' first" >&2
   exit 1
@@ -41,6 +41,5 @@ runner = "wasi"
 EOF
 
 wasmer package build "$tmp" -o "$tmp/tkoc.webc"
-mkdir -p web/src/assets
-install -Dm644 "$tmp/tkoc.webc" web/src/assets/tkoc.webc
-echo "build-webc: wrote web/src/assets/tkoc.webc"
+install -Dm644 "$tmp/tkoc.webc" build/tkoc.webc
+echo "build-webc: wrote build/tkoc.webc"

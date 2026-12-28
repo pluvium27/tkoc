@@ -176,7 +176,7 @@ function usageText() {
   return [
     'Usage: node tests/verify.mjs [options]',
     '',
-    '  --wasm PATH     wasm to test (default target/wasm32-wasip1/release/tkoc.wasm)',
+    '  --wasm PATH     wasm to test (default build/target/wasm32-wasip1/release/tkoc.wasm)',
     '  --wasmer PATH   wasmer binary (default /tmp/wasmer/bin/wasmer or wasmer in PATH)',
     '  --python PATH   Python interpreter with tokenizers 0.23.3 (default python3)',
     '  --report PATH   markdown report path (default tests/results/latest.md)',
@@ -188,7 +188,7 @@ function usageText() {
 
 function parseOptions(argv) {
   const options = {
-    wasm: path.join(ROOT, 'target', 'wasm32-wasip1', 'release', 'tkoc.wasm'),
+    wasm: path.join(ROOT, 'build', 'target', 'wasm32-wasip1', 'release', 'tkoc.wasm'),
     wasmer: fs.existsSync('/tmp/wasmer/bin/wasmer') ? '/tmp/wasmer/bin/wasmer' : 'wasmer',
     python: 'python3',
     build: false,
@@ -304,7 +304,7 @@ async function main() {
   runInfo.wasmer = options.wasmer;
   runInfo.python = options.python;
 
-  const defaultWasmPath = path.resolve(ROOT, 'target', 'wasm32-wasip1', 'release', 'tkoc.wasm');
+  const defaultWasmPath = path.resolve(ROOT, 'build', 'target', 'wasm32-wasip1', 'release', 'tkoc.wasm');
   const shouldBuild = options.build || (options.wasm === defaultWasmPath && !options.noBuild);
   if (shouldBuild) {
     setGroup('build');
@@ -387,17 +387,17 @@ async function main() {
 
   if (options.wasm === defaultWasmPath) {
     info('freshness', shouldBuild ? 'default wasm was built by cargo before testing' : 'not checked (--no-build)');
-    const webWasmPath = path.join(ROOT, 'web', 'public', 'tkoc.wasm');
-    const webWasm = fs.existsSync(webWasmPath) ? fs.readFileSync(webWasmPath) : null;
+    const sharedWasmPath = path.join(ROOT, 'build', 'tkoc.wasm');
+    const sharedWasm = fs.existsSync(sharedWasmPath) ? fs.readFileSync(sharedWasmPath) : null;
     check(
-      webWasm !== null && sha256(webWasm) === wasmSha,
-      'web/public/tkoc.wasm exists and has the same sha256 as the tested wasm (§7)',
+      sharedWasm !== null && sha256(sharedWasm) === wasmSha,
+      'build/tkoc.wasm exists and has the same sha256 as the tested wasm (§7)',
       wasmSha,
-      webWasm === null ? webWasmPath + ' is missing' : 'web sha ' + sha256(webWasm) + ' differs from ' + wasmSha,
+      sharedWasm === null ? sharedWasmPath + ' is missing' : 'shared wasm sha ' + sha256(sharedWasm) + ' differs from ' + wasmSha,
       'just wasm'
     );
   } else {
-    info('web artifact parity check skipped for custom --wasm', options.wasm);
+    info('shared artifact parity check skipped for custom --wasm', options.wasm);
   }
 
   setGroup('design');

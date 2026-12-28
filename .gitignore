@@ -1,12 +1,8 @@
 # Rust
-/target/
-/tkoc.wasm
+/build/
 
 # Web
 /web/node_modules/
-/web/dist/
-/web/public/tkoc.wasm
-/web/src/assets/tkoc.webc
 /web/.svelte-kit/
 
 # QA scratch space
@@ -19,6 +15,3 @@ __pycache__/
 .DS_Store
 .vercel/
 .env*
-
-# Local release archives
-/release/

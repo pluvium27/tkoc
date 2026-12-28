@@ -135,7 +135,7 @@ export function buildFileCorpus({ workDir, root, fixtureDir }) {
     for (const rel of walkFiles(abs)) realRels.add(dir + '/' + rel);
   }
   const extras = [
-    'Cargo.toml', 'Cargo.lock', 'justfile', 'README.md',
+    'Cargo.toml', 'Cargo.lock', 'justfile',
     'web/package.json', 'web/pnpm-lock.yaml', 'web/vite.config.ts',
     'web/tsconfig.json', 'web/index.html', 'web/svelte.config.js',
   ];

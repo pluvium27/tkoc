@@ -1320,7 +1320,7 @@ async function main() {
         // A missing alias falls back to the remote site; use a dead local
         // site so this stays deterministic and tests the network-enabled path.
         { label: 'missing tokenizer', args: ['-t', 'no-such-tokenizer', '/work/main.go'], needle: 'tokenizer not found', wasmerArgs: ['--net', '--env', 'TKOC_SITE=http://127.0.0.1:9'] },
-        { label: 'non-tokenizer file', args: ['-t', '/work/README.md', '/work/main.go'], needle: 'failed to load tokenizer' },
+        { label: 'non-tokenizer file', args: ['-t', '/work/main.go', '/work/data.txt'], needle: 'failed to load tokenizer' },
         { label: 'directory as tokenizer', args: ['-t', '/work', '/work/main.go'], needle: 'not a file' },
       ];
       checkCases('CLI runtime errors exit 1, print to stderr only, and leave stdout empty', runtimeCases.map((item) => ({
@@ -1332,16 +1332,16 @@ async function main() {
       })));
     }
 
-    // Default (cloc) run on the seven-file fixture.
+    // Default (cloc) run on the six-file fixture.
     const fixtureSingleExpected = expectedFromAbiIds(e2eIds, [CLI_TOKENIZER]);
     const baseline = runAndCheck({
-      name: 'CLI default cloc on the fixture matches ABI/oracle counts (7 text, 1 ignored binary)',
+      name: 'CLI default cloc on the fixture matches ABI/oracle counts (6 text, 1 ignored binary)',
       mapDirs: fixtureMaps,
       args: ['-t', CLI_TOKENIZER, '/work'],
       expected: fixtureSingleExpected,
       extra: (result, parsed) => {
         if (parsed.tokenizerNames.join(',') !== CLI_TOKENIZER) return 'column ' + parsed.tokenizerNames.join(',');
-        if (parsed.tokenTotals[0] !== 199) return 'expected 199 tokens from expected.json, got ' + parsed.tokenTotals[0];
+        if (parsed.tokenTotals[0] !== 168) return 'expected 168 tokens from expected.json, got ' + parsed.tokenTotals[0];
         if (result.stdout.includes(ESC)) return 'ANSI escape in stdout';
         if (!result.stdout.endsWith(LF)) return 'stdout has no trailing newline';
         if (result.stdout.includes('tkoc: warning')) return 'warning leaked to stdout';
@@ -1441,7 +1441,7 @@ async function main() {
         { label: 'single main.go', args: ['/work/main.go'], ids: ['e2e/main.go'] },
         { label: 'single binary.bin', args: ['/work/binary.bin'], ids: ['e2e/binary.bin'] },
         { label: 'single empty.txt', args: ['/work/empty.txt'], ids: ['e2e/empty.txt'] },
-        { label: 'two explicit files', args: ['/work/main.go', '/work/README.md'], ids: ['e2e/main.go', 'e2e/README.md'] },
+        { label: 'two explicit files', args: ['/work/main.go', '/work/data.txt'], ids: ['e2e/main.go', 'e2e/data.txt'] },
       ];
       const problems = [];
       for (const item of cases) {

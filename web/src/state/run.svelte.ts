@@ -21,6 +21,12 @@ export interface FileResultEntry {
   outcome: FileOutcome;
 }
 
+export interface DirectoryResultEntry {
+  tokenizerIndex: number;
+  tokenizer: string;
+  tokens: number;
+}
+
 export interface RunProgress {
   phase: "wasm" | "tokenizer" | "init" | "count";
   tokenizer: string;
@@ -55,6 +61,8 @@ class RunStore {
   summary = $state.raw<CountSummary | null>(null);
   /** Per-file outcomes of the current run, keyed by TreeNode id. */
   readonly fileResults = new SvelteMap<number, FileResultEntry[]>();
+  /** Per-tokenizer token sums for directories, keyed by TreeNode id. */
+  readonly directoryResults = new SvelteMap<number, DirectoryResultEntry[]>();
   warnings = $state.raw<string[]>([]);
   error = $state("");
   style = $state<Style>("cloc");
@@ -108,6 +116,7 @@ class RunStore {
     this.warnings = [];
     this.summary = null;
     this.fileResults.clear();
+    this.directoryResults.clear();
     this.cancelRequested = false;
     this.startedAt = performance.now();
     this.progress = { ...idleProgress(), tokenizerTotal: entries.length, filesTotal: selected.length };
@@ -172,6 +181,22 @@ class RunStore {
               ...(previous ?? []),
               { tokenizerIndex: index, tokenizer: entry.name, outcome }
             ]);
+            if (outcome.kind !== "counted") return;
+            for (let dir = node.parent; dir !== null; dir = dir.parent) {
+              const totals = this.directoryResults.get(dir.id) ?? [];
+              const current = totals.find((item) => item.tokenizerIndex === index);
+              const next = current
+                ? totals.map((item) =>
+                    item.tokenizerIndex === index
+                      ? { ...item, tokens: item.tokens + outcome.tokens }
+                      : item
+                  )
+                : [
+                    ...totals,
+                    { tokenizerIndex: index, tokenizer: entry.name, tokens: outcome.tokens }
+                  ];
+              this.directoryResults.set(dir.id, next);
+            }
           }
         });
         rounds.push(round);

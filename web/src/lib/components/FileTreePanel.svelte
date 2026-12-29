@@ -49,6 +49,17 @@
   }
 
   function resultFor(node: TreeNode): { text: string; title: string; isStatus: boolean } | null {
+    if (node.kind === "dir") {
+      const totals = run.directoryResults.get(node.id);
+      if (!totals || totals.length === 0) return null;
+      return {
+        text: totals.map((item) => item.tokens.toLocaleString("en-US")).join(" · "),
+        title: totals
+          .map((item) => `${item.tokenizer}: ${item.tokens.toLocaleString("en-US")} tokens`)
+          .join("\n"),
+        isStatus: false
+      };
+    }
     const entries = run.fileResults.get(node.id);
     if (!entries || entries.length === 0) return null;
     const allCounted = entries.every((entry) => entry.outcome.kind === "counted");

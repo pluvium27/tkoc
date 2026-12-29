@@ -24,6 +24,7 @@ export interface CountRoundOptions {
   files: TreeNode[];
   isCancelled: () => boolean;
   onProgress?: (progress: RoundProgress) => void;
+  onFileResult?: (node: TreeNode, outcome: FileOutcome) => void;
 }
 
 export interface RoundResult extends TokenizerRound {
@@ -31,7 +32,7 @@ export interface RoundResult extends TokenizerRound {
 }
 
 export async function countRound(options: CountRoundOptions): Promise<RoundResult> {
-  const { pool, name, files, isCancelled, onProgress } = options;
+  const { pool, name, files, isCancelled, onProgress, onFileResult } = options;
   const outcomes = new Map<string, FileOutcome>();
   const failures: string[] = [];
   const total = files.length;
@@ -55,6 +56,7 @@ export async function countRound(options: CountRoundOptions): Promise<RoundResul
       }
       // Node ids are unique across roots; a root-relative path is not.
       outcomes.set(String(node.id), outcome);
+      onFileResult?.(node, outcome);
       done++;
       onProgress?.({ done, total, tokens, bytes });
     }

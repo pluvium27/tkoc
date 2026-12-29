@@ -937,6 +937,17 @@ ul.menu { margin-bottom: 0; }
   transition: transform 160ms var(--ease-out);
 }
 
+.row-results {
+  flex: none;
+  margin-left: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--black-deep);
+  white-space: nowrap;
+}
+
+.row-results.status { color: var(--grey-dark); }
+
 .row-note {
   margin-left: 6px;
   font-size: 12px;

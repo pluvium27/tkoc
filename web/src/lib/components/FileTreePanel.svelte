@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { files } from "../../state/files.svelte";
+  import { run, type FileResultEntry } from "../../state/run.svelte";
   import { indeterminate } from "../indeterminate";
   import { flattenVisible, type TreeNode } from "../tree";
 
@@ -21,6 +22,44 @@
       return `${node.originalName}（列表中显示为 ${node.name}）`;
     }
     return node.path || node.name;
+  }
+
+  function outcomeLabel(entry: FileResultEntry): string {
+    const outcome = entry.outcome;
+    switch (outcome.kind) {
+      case "counted":
+        return outcome.tokens.toLocaleString("en-US");
+      case "binary":
+        return "二进制";
+      case "oversize":
+        return "过大";
+      case "error":
+        return "失败";
+    }
+  }
+
+  function entryTitle(entry: FileResultEntry): string {
+    const outcome = entry.outcome;
+    if (outcome.kind === "counted") {
+      return `${entry.tokenizer}: ${outcome.tokens.toLocaleString("en-US")} tokens`;
+    }
+    if (outcome.kind === "oversize") return `${entry.tokenizer}: 超过大小限制`;
+    if (outcome.kind === "error") return `${entry.tokenizer}: 失败（${outcome.message}）`;
+    return `${entry.tokenizer}: 二进制`;
+  }
+
+  function resultFor(node: TreeNode): { text: string; title: string; isStatus: boolean } | null {
+    const entries = run.fileResults.get(node.id);
+    if (!entries || entries.length === 0) return null;
+    const allCounted = entries.every((entry) => entry.outcome.kind === "counted");
+    const firstStatus = entries.find((entry) => entry.outcome.kind !== "counted");
+    return {
+      text: allCounted
+        ? entries.map((entry) => outcomeLabel(entry)).join(" · ")
+        : outcomeLabel(firstStatus ?? entries[0]),
+      title: entries.map(entryTitle).join("\n"),
+      isStatus: !allCounted
+    };
   }
 
   function openMenu(event: MouseEvent, node: TreeNode): void {
@@ -115,6 +154,7 @@
       <p class="muted pad">尚未选择文件或目录。</p>
     {:else}
       {#each rows as row (row.key)}
+        {const result = $derived(resultFor(row.node))}
         {#if row.more > 0}
           <div class="row" style:padding-left={`${8 + row.depth * 14}px`}>
             <button
@@ -163,6 +203,9 @@
               />
               <span class="name">{row.node.name}</span>
             </label>
+            {#if result}
+              <span class={["row-results", result.isStatus && "status"]} title={result.title}>{result.text}</span>
+            {/if}
             {#if row.node.note}
               <span class="row-note">{row.node.note}</span>
             {/if}

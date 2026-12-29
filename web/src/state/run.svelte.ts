@@ -1,4 +1,5 @@
-import { aggregate, type CountSummary, type TokenizerRound } from "../lib/aggregate";
+import { SvelteMap } from "svelte/reactivity";
+import { aggregate, type CountSummary, type FileOutcome, type TokenizerRound } from "../lib/aggregate";
 import { defaultPoolSize } from "../lib/config";
 import wasmUrl from "../../../build/tkoc.wasm?url";
 import { countRound } from "../lib/count";
@@ -13,6 +14,12 @@ import { tokenizers } from "./tokenizers.svelte";
  * One counting run: a worker pool, one round per checked tokenizer in
  * list order, progress for the sidebar, and the resulting summary.
  */
+
+export interface FileResultEntry {
+  tokenizerIndex: number;
+  tokenizer: string;
+  outcome: FileOutcome;
+}
 
 export interface RunProgress {
   phase: "wasm" | "tokenizer" | "init" | "count";
@@ -46,6 +53,8 @@ class RunStore {
   status = $state<"idle" | "running" | "done" | "cancelled" | "error">("idle");
   progress = $state.raw<RunProgress>(idleProgress());
   summary = $state.raw<CountSummary | null>(null);
+  /** Per-file outcomes of the current run, keyed by TreeNode id. */
+  readonly fileResults = new SvelteMap<number, FileResultEntry[]>();
   warnings = $state.raw<string[]>([]);
   error = $state("");
   style = $state<Style>("cloc");
@@ -98,6 +107,7 @@ class RunStore {
     this.error = "";
     this.warnings = [];
     this.summary = null;
+    this.fileResults.clear();
     this.cancelRequested = false;
     this.startedAt = performance.now();
     this.progress = { ...idleProgress(), tokenizerTotal: entries.length, filesTotal: selected.length };
@@ -155,6 +165,13 @@ class RunStore {
               tokens: progress.tokens,
               rate: progress.tokens / seconds
             });
+          },
+          onFileResult: (node, outcome) => {
+            const previous = this.fileResults.get(node.id);
+            this.fileResults.set(node.id, [
+              ...(previous ?? []),
+              { tokenizerIndex: index, tokenizer: entry.name, outcome }
+            ]);
           }
         });
         rounds.push(round);

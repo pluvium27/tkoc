@@ -4,7 +4,7 @@
     {
       "id": "deepseek",
       "name": "DeepSeek",
-      "defaultExpanded": true,
+      "defaultExpanded": false,
       "models": [
         {
           "id": "deepseek-v4.1-flash",

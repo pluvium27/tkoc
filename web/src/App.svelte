@@ -66,12 +66,12 @@
 
     <main class="main">
       <div class="content-wrap">
-        <Toolbar />
-        <ResultView />
         <div class="lower">
           <FileTreePanel />
           <FilterPanel />
         </div>
+        <Toolbar />
+        <ResultView />
       </div>
     </main>
   </div>

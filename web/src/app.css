@@ -101,7 +101,7 @@ button.btn { cursor: pointer; }
   min-width: 0;
 }
 
-/* 主内容卡片伸展到与左栏较高的那一侧对齐；"文件"区吸底，结果区填充中间 */
+/* 主内容卡片伸展到与左栏较高的那一侧对齐；文件区在上，结果区填充下方 */
 .content-wrap {
   display: flex;
   flex: 1 1 auto;
@@ -833,13 +833,13 @@ ul.menu { margin-bottom: 0; }
 
 .empty-action:disabled .empty-link { border-bottom-color: transparent; }
 
-/* ---------- 右下：文件树 + 筛选面板 ---------- */
+/* ---------- 上方：文件树 + 筛选面板 ---------- */
 
 .lower {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 230px;
-  margin-top: 20px;
-  border-top: 1px solid var(--gainsboro);
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--gainsboro);
 }
 
 .tree-panel {
